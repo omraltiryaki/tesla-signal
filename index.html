@@ -560,10 +560,48 @@ const PAIR=c=>c.replace('USDT','/USDT').replace('BTC','/BTC');
 let ALL_BINANCE_COINS = [];
 let LAST_COIN_SCAN = 0;
 
+// API Endpoints - Türkiye'den erişim için alternatifler
+const API_ENDPOINTS = [
+  'https://api1.binance.com',
+  'https://api2.binance.com', 
+  'https://api3.binance.com',
+  'https://api4.binance.com',
+  'https://data-api.binance.vision',
+  'https://api.binance.com'
+];
+
+let CURRENT_API = 0;
+
+// Çalışan API bul
+async function findWorkingAPI(){
+  for(let i = 0; i < API_ENDPOINTS.length; i++){
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 5000);
+      const res = await fetch(`${API_ENDPOINTS[i]}/api/v3/ping`, {signal: controller.signal});
+      clearTimeout(timeout);
+      if(res.ok){
+        CURRENT_API = i;
+        console.log(`✅ Çalışan API bulundu: ${API_ENDPOINTS[i]}`);
+        return API_ENDPOINTS[i];
+      }
+    } catch(e) {
+      console.log(`❌ API denendi: ${API_ENDPOINTS[i]}`);
+    }
+  }
+  console.log('⚠️ Tüm API\'ler başarısız, varsayılan kullanılıyor');
+  return API_ENDPOINTS[0];
+}
+
+function getAPI(){
+  return API_ENDPOINTS[CURRENT_API];
+}
+
 // Binance'ten tüm USDT paritelerini çek
 async function fetchAllBinanceCoins(){
   try {
-    const res = await fetch('https://api.binance.com/api/v3/exchangeInfo');
+    const api = await findWorkingAPI();
+    const res = await fetch(`${api}/api/v3/exchangeInfo`);
     const data = await res.json();
     
     // Sadece USDT pariteli, aktif ve SPOT olan coinler
@@ -571,7 +609,7 @@ async function fetchAllBinanceCoins(){
       .filter(s => 
         s.symbol.endsWith('USDT') && 
         s.status === 'TRADING' &&
-        s.permissions.includes('SPOT')
+        s.permissions && s.permissions.includes('SPOT')
       )
       .map(s => s.symbol)
       .sort();
@@ -588,7 +626,8 @@ async function fetchAllBinanceCoins(){
 // En iyi coinleri filtrele (volume, volatilite bazlı)
 async function selectBestCoins(maxCoins = 80){
   try {
-    const res = await fetch('https://api.binance.com/api/v3/ticker/24hr');
+    const api = getAPI();
+    const res = await fetch(`${api}/api/v3/ticker/24hr`);
     const tickers = await res.json();
     
     const usdtTickers = tickers
@@ -809,7 +848,8 @@ function showPage(id,btn){
 // ═══════════════════════════════════════════
 async function fetchKlines(coin,tf,limit=200){
   try{
-    const r=await fetch(`https://api.binance.com/api/v3/klines?symbol=${coin}&interval=${tf}&limit=${limit}`);
+    const api = getAPI();
+    const r=await fetch(`${api}/api/v3/klines?symbol=${coin}&interval=${tf}&limit=${limit}`);
     if(!r.ok)return false;
     const d=await r.json();
     if(!G.candles[coin])G.candles[coin]={};
@@ -823,12 +863,33 @@ async function fetchKlines(coin,tf,limit=200){
 // ═══════════════════════════════════════════
 // WEBSOCKET
 // ═══════════════════════════════════════════
+const WS_ENDPOINTS = [
+  'wss://stream.binance.com:9443',
+  'wss://stream.binance.com:443',
+  'wss://data-stream.binance.vision'
+];
+let CURRENT_WS = 0;
+
 function connectWS(){
   if(G.ws){try{G.ws.close()}catch{}}
   const streams=COINS.map(c=>`${c.toLowerCase()}@miniTicker`).join('/');
-  const ws=new WebSocket(`wss://stream.binance.com:9443/stream?streams=${streams}`);
+  const wsUrl = `${WS_ENDPOINTS[CURRENT_WS]}/stream?streams=${streams}`;
+  console.log(`🔌 WebSocket bağlanıyor: ${WS_ENDPOINTS[CURRENT_WS]}`);
+  
+  const ws=new WebSocket(wsUrl);
   G.ws=ws;
-  ws.onopen=()=>{$('wsdot').classList.add('on');$('wslbl').textContent='Canlı'};
+  
+  let connectionTimeout = setTimeout(() => {
+    console.log('⏱️ WebSocket timeout, alternatif deneniyor...');
+    ws.close();
+  }, 10000);
+  
+  ws.onopen=()=>{
+    clearTimeout(connectionTimeout);
+    $('wsdot').classList.add('on');
+    $('wslbl').textContent='Canlı';
+    console.log('✅ WebSocket bağlandı');
+  };
   ws.onmessage=e=>{
     let msg;try{msg=JSON.parse(e.data)}catch{return}
     if(!msg.data)return;
@@ -864,10 +925,17 @@ function connectWS(){
     if(G.chartCoin===coin)scheduleChartDraw();
   };
   ws.onclose=()=>{
-    $('wsdot').classList.remove('on');$('wslbl').textContent='Yeniden bağlanıyor…';
+    clearTimeout(connectionTimeout);
+    $('wsdot').classList.remove('on');
+    $('wslbl').textContent='Yeniden bağlanıyor…';
+    // Sonraki endpoint'i dene
+    CURRENT_WS = (CURRENT_WS + 1) % WS_ENDPOINTS.length;
     setTimeout(connectWS,3500);
   };
-  ws.onerror=()=>ws.close();
+  ws.onerror=(err)=>{
+    console.log('❌ WebSocket hatası:', err);
+    ws.close();
+  };
 }
 
 // ═══════════════════════════════════════════
@@ -2032,9 +2100,14 @@ async function init(){
   requestNotifPermission();
   initAlarmCoinSelect();
   
+  // 0. Önce çalışan API bul
+  updateLoadingBar(5);
+  $('ldmsg').textContent='Sunuculara bağlanılıyor...';
+  await findWorkingAPI();
+  
   // 1. Binance'ten en iyi coinleri seç
   updateLoadingBar(10);
-  $('ldmsg').textContent='Binance piyasası taranıyor...';
+  $('ldmsg').textContent='Piyasa taranıyor...';
   COINS = await selectBestCoins(80);  // En iyi 80 coin
   initCandles();  // Candles objesini başlat
   console.log(`📊 ${COINS.length} coin seçildi:`, COINS.slice(0,10).map(SYM).join(', '), '...');
