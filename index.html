@@ -3,486 +3,460 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
-<title>CryptoSignal Pro</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>VurKaç Signal Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#04060e;--s1:#080c1a;--s2:#0c1122;--s3:#10172e;--s4:#15203a;
-  --bd:#1a2c46;--bd2:#243c5c;
-  --G:#00e676;--G2:#00c853;--R:#ff1744;--R2:#d50000;
-  --B:#2979ff;--W:#ffab00;--P:#aa00ff;--C:#00b0ff;
-  --tx:#90a4be;--hi:#e8f0ff;--dm:#2d4158;
-  --mono:'IBM Plex Mono',monospace;--sans:'Inter',sans-serif;
-  --card-w:300px;
+  --bg:#0a0b0e;--s1:#111318;--s2:#181b21;--s3:#1e2229;--s4:#252b34;
+  --bd:#2a3140;--bd2:#354055;
+  --G:#22c55e;--Gd:#16a34a;
+  --R:#ef4444;--Rd:#dc2626;
+  --Y:#eab308;--Yd:#ca8a04;
+  --B:#3b82f6;--Bd:#2563eb;
+  --W:#f1f5f9;--W2:#e2e8f0;--W3:#cbd5e1;
+  --DIM:#64748b;--DIM2:#475569;
+  --mono:'JetBrains Mono',monospace;--sans:'DM Sans',sans-serif;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:var(--bg);color:var(--tx);font-family:var(--sans);overflow:hidden}
-::-webkit-scrollbar{width:3px;height:3px}::-webkit-scrollbar-thumb{background:var(--bd2)}
+html,body{height:100%;background:var(--bg);color:var(--W);font-family:var(--sans);overflow:hidden;font-size:14px}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:2px}
+input,button,select{font-family:var(--sans)}
 
 /* ── LOADER ── */
 #ld{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
 #ld.gone{display:none}
-.ld-logo{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--hi)}.ld-logo b{color:var(--B)}
-.ld-bar{width:300px;height:4px;background:var(--bd);border-radius:2px;overflow:hidden;position:relative}
-.ld-fill{position:absolute;left:0;top:0;height:100%;background:linear-gradient(90deg,var(--B),var(--P));border-radius:2px;transition:width .3s}
-.ld-msg{font-family:var(--mono);font-size:11px;color:var(--dm)}
-.ld-pct{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--B)}
+.ld-logo{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--W);letter-spacing:-1px}.ld-logo b{color:var(--Y)}
+.ld-bar{width:320px;height:4px;background:var(--bd);border-radius:2px;overflow:hidden;position:relative}
+.ld-fill{position:absolute;left:0;top:0;height:100%;background:linear-gradient(90deg,var(--B),var(--Y));border-radius:2px;transition:width .3s}
+.ld-pct{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--Y)}
+.ld-msg{font-family:var(--mono);font-size:12px;color:var(--DIM)}
 
 /* ── SHELL ── */
 #shell{display:flex;flex-direction:column;height:100vh;overflow:hidden}
 
 /* ── TOPBAR ── */
-#top{height:50px;display:flex;align-items:center;padding:0 12px;gap:0;background:var(--s1);border-bottom:1px solid var(--bd);flex-shrink:0;overflow:hidden}
-.logo{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--hi);margin-right:10px;white-space:nowrap}.logo b{color:var(--B)}
-.vsep{width:1px;height:20px;background:var(--bd);margin:0 7px;flex-shrink:0}
-.ts{display:flex;flex-direction:column;align-items:center;gap:0;flex-shrink:0;padding:0 5px}
-.tsl{font-family:var(--mono);font-size:6.5px;color:var(--dm);letter-spacing:1.5px;text-transform:uppercase}
-.tsv{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--hi);white-space:nowrap}
-.tsv.up{color:var(--G)}.tsv.dn{color:var(--R)}.tsv.warn{color:var(--W)}
-/* ticker strip */
-#tickerWrap{flex:1;overflow:hidden;position:relative;margin:0 8px}
-#tickerWrap::before,#tickerWrap::after{content:'';position:absolute;top:0;bottom:0;width:30px;z-index:2;pointer-events:none}
-#tickerWrap::before{left:0;background:linear-gradient(90deg,var(--s1),transparent)}
-#tickerWrap::after{right:0;background:linear-gradient(270deg,var(--s1),transparent)}
-#tickerTrack{display:flex;gap:20px;animation:scrollL 80s linear infinite;white-space:nowrap}
-@keyframes scrollL{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
-.tc{font-family:var(--mono);font-size:9.5px;display:flex;align-items:center;gap:5px;flex-shrink:0;cursor:pointer;padding:2px 4px;border-radius:3px;transition:.15s}
-.tc:hover{background:var(--s2)}
-.tc .ts2{color:var(--hi);font-weight:600}
-.tc .tp2{color:var(--tx)}
-.tc .tch{font-size:8.5px}.tc .tch.up{color:var(--G)}.tc .tch.dn{color:var(--R)}
-.top-r{display:flex;align-items:center;gap:5px;flex-shrink:0;margin-left:4px}
+#top{height:56px;display:flex;align-items:center;padding:0 16px;gap:8px;background:var(--s1);border-bottom:1px solid var(--bd);flex-shrink:0;overflow:hidden}
+.logo{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--W);white-space:nowrap;margin-right:4px}.logo b{color:var(--Y)}
+.vsep{width:1px;height:22px;background:var(--bd);margin:0 4px;flex-shrink:0}
+/* balance input */
+.bal-wrap{display:flex;flex-direction:column;align-items:center;gap:1px;flex-shrink:0}
+.bal-lbl{font-family:var(--mono);font-size:9px;color:var(--DIM);letter-spacing:1.5px;text-transform:uppercase}
+.bal-inp{background:transparent;border:none;color:var(--Y);font-family:var(--mono);font-size:15px;font-weight:700;width:90px;text-align:center;outline:none;cursor:pointer;padding:0}
+.bal-inp:hover{color:var(--W)}.bal-inp:focus{border-bottom:1px solid var(--Y);color:var(--W)}
+/* top stats */
+.ts{display:flex;flex-direction:column;align-items:center;gap:1px;flex-shrink:0;padding:0 4px}
+.tsl{font-family:var(--mono);font-size:9px;color:var(--DIM);letter-spacing:1px;text-transform:uppercase}
+.tsv{font-family:var(--mono);font-size:14px;font-weight:700;color:var(--W);white-space:nowrap}
+.tsv.up{color:var(--G)}.tsv.dn{color:var(--R)}.tsv.warn{color:var(--Y)}
+/* market direction band */
+#mktDir{flex:1;display:flex;align-items:center;gap:8px;overflow:hidden;padding:0 8px;margin:0 4px;background:var(--s2);border-radius:8px;height:38px;min-width:0}
+.mdir-lbl{font-family:var(--mono);font-size:9px;color:var(--DIM);letter-spacing:1px;white-space:nowrap;flex-shrink:0}
+.mdir-chips{display:flex;gap:5px;overflow:hidden;flex:1;min-width:0}
+.mdc{font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:4px;white-space:nowrap;flex-shrink:0}
+.mdc.bull{background:rgba(34,197,94,.12);color:var(--G);border:1px solid rgba(34,197,94,.2)}
+.mdc.bear{background:rgba(239,68,68,.12);color:var(--R);border:1px solid rgba(239,68,68,.2)}
+.mdc.neu{background:var(--s3);color:var(--DIM);border:1px solid var(--bd)}
+/* scan countdown */
+#scanWrap{display:flex;flex-direction:column;align-items:center;gap:1px;flex-shrink:0}
+.sc-lbl{font-family:var(--mono);font-size:9px;color:var(--DIM);letter-spacing:1px}
+.sc-val{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--Y)}
 /* nav */
+.top-r{display:flex;align-items:center;gap:5px;flex-shrink:0;margin-left:4px}
 .nav{display:flex;gap:2px}
-.nb{padding:4px 9px;border-radius:4px;font-family:var(--mono);font-size:9.5px;cursor:pointer;color:var(--dm);background:transparent;border:1px solid transparent;transition:.15s;white-space:nowrap}
-.nb:hover{color:var(--tx)}.nb.on{background:var(--s2);border-color:var(--bd2);color:var(--hi)}
-/* scan badge */
-#scanBadge{display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-family:var(--mono);font-size:9px;border:1px solid var(--bd);background:var(--s2);white-space:nowrap}
-.sdot{width:6px;height:6px;border-radius:50%;flex-shrink:0;transition:.3s}
-.sdot.live{background:var(--G);box-shadow:0 0 5px var(--G);animation:blink 1s infinite}
-.sdot.scan{background:var(--B);animation:blink .4s infinite}
-.sdot.off{background:var(--dm)}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
-.wsbadge{display:flex;align-items:center;gap:3px;padding:3px 7px;border-radius:20px;font-family:var(--mono);font-size:9px;border:1px solid var(--bd);background:var(--s2)}
-.wsdot{width:5px;height:5px;border-radius:50%;background:var(--dm);transition:.4s}
-.wsdot.on{background:var(--G);box-shadow:0 0 4px var(--G)}
-#rfBtn{display:flex;align-items:center;gap:3px;padding:4px 8px;background:var(--s2);border:1px solid var(--bd2);border-radius:4px;color:var(--tx);font-family:var(--mono);font-size:9px;cursor:pointer;transition:.15s}
-#rfBtn:hover{border-color:var(--B);color:var(--hi)}
-#rfBtn.spin .ri{animation:spin .5s linear infinite}
+.nb{padding:5px 12px;border-radius:6px;font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;color:var(--DIM2);background:transparent;border:1px solid transparent;transition:.15s;white-space:nowrap}
+.nb:hover{color:var(--W);background:var(--s2)}.nb.on{background:var(--s2);border-color:var(--bd2);color:var(--W)}
+.rfbtn{display:flex;align-items:center;gap:4px;padding:6px 12px;background:var(--s2);border:1px solid var(--bd2);border-radius:6px;color:var(--W3);font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+.rfbtn:hover{border-color:var(--B);color:var(--W)}
+.rfbtn.spin .ri{animation:spin .5s linear infinite}
 .ri{display:inline-block}@keyframes spin{to{transform:rotate(360deg)}}
+.wsbadge{display:flex;align-items:center;gap:4px;padding:5px 10px;background:var(--s2);border:1px solid var(--bd);border-radius:20px;font-size:12px;font-weight:600}
+.wsdot{width:7px;height:7px;border-radius:50%;background:var(--DIM);transition:.4s}
+.wsdot.on{background:var(--G);box-shadow:0 0 6px var(--G)}
+/* notif bell */
+.notif-btn{position:relative;width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:var(--s2);border:1px solid var(--bd);border-radius:8px;cursor:pointer;font-size:16px;transition:.15s}
+.notif-btn:hover{border-color:var(--Y)}
+.notif-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--R);display:none}
+.notif-dot.show{display:block}
 
 /* ── PAGES ── */
 #pages{flex:1;overflow:hidden;display:flex;flex-direction:column}
 .page{display:none;flex:1;overflow:hidden}.page.on{display:flex}
 
 /* ── SIGNAL PAGE ── */
-#pgSig{flex-direction:row}
-/* left sidebar */
-#sbl{width:120px;flex-shrink:0;background:var(--s1);border-right:1px solid var(--bd);display:flex;flex-direction:column;overflow:hidden}
-.sbsec{font-family:var(--mono);font-size:7px;color:var(--dm);letter-spacing:2px;text-transform:uppercase;padding:6px 8px 3px}
-#mktList{flex:1;overflow-y:auto}
-.mrow{padding:5px 8px;border-bottom:1px solid rgba(26,44,70,.5);cursor:pointer;transition:.1s}
-.mrow:hover{background:var(--s2)}.mrow.sel{background:rgba(41,121,255,.07);border-left:2px solid var(--B)}
-.msym{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--hi)}
-.mprice{font-family:var(--mono);font-size:9.5px;color:var(--tx);transition:color .2s}
-.mchg{font-family:var(--mono);font-size:8.5px}.mchg.up{color:var(--G)}.mchg.dn{color:var(--R)}
-.mdir-badge{display:inline-block;font-family:var(--mono);font-size:7px;font-weight:700;padding:1px 4px;border-radius:2px;margin-top:1px}
-.mdir-badge.L{background:rgba(0,230,118,.12);color:var(--G)}.mdir-badge.S{background:rgba(255,23,68,.12);color:var(--R)}.mdir-badge.W{color:var(--dm)}
-/* accuracy sidebar */
-.acc-panel{padding:7px 8px;border-top:1px solid var(--bd);flex-shrink:0}
-.acc-title{font-family:var(--mono);font-size:7px;color:var(--dm);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px}
-.acc-big{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--G);line-height:1}
-.acc-sub{font-family:var(--mono);font-size:8px;color:var(--dm);margin-top:2px}
-.acc-bar{height:5px;background:var(--bd);border-radius:3px;overflow:hidden;margin-top:5px}
-.acc-fill{height:100%;background:linear-gradient(90deg,var(--G),var(--B));border-radius:3px;transition:width .5s}
-/* context info */
-.ctx-panel{padding:5px 8px;border-top:1px solid var(--bd);flex-shrink:0}
-.ctx-row{display:flex;justify-content:space-between;margin-bottom:2px}
-.ctx-k{font-family:var(--mono);font-size:8px;color:var(--dm)}
-.ctx-v{font-family:var(--mono);font-size:9px;font-weight:600}
-.ctx-v.up{color:var(--G)}.ctx-v.dn{color:var(--R)}.ctx-v.warn{color:var(--W)}.ctx-v.neu{color:var(--B)}
-
-/* MAIN */
-#sigMain{flex:1;overflow-y:auto;padding:10px;background:var(--bg)}
-/* filter bar */
-#filterBar{display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap}
-.fbtn{padding:4px 10px;border-radius:4px;font-family:var(--mono);font-size:9px;cursor:pointer;border:1px solid var(--bd);color:var(--dm);background:transparent;transition:.15s;white-space:nowrap}
-.fbtn:hover{color:var(--tx)}.fbtn.on{border-color:var(--B);color:var(--B);background:rgba(41,121,255,.07)}
-.fbtn.onG{border-color:var(--G);color:var(--G);background:rgba(0,230,118,.07)}
-.fsep{flex:1}
-.fcount{font-family:var(--mono);font-size:9px;color:var(--dm)}
-/* spike banner */
-#spikeBanner{display:none;background:linear-gradient(135deg,rgba(255,171,0,.1),rgba(170,0,255,.08));border:1px solid rgba(255,171,0,.3);border-radius:7px;padding:8px 12px;margin-bottom:10px}
-.sb-title{font-family:var(--mono);font-size:9px;color:var(--W);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px}
-.sb-chips{display:flex;gap:6px;flex-wrap:wrap}
-.spike-chip{background:rgba(255,171,0,.12);border:1px solid rgba(255,171,0,.3);border-radius:5px;padding:4px 10px;font-family:var(--mono);font-size:9px;cursor:pointer;display:flex;align-items:center;gap:6px}
-.spike-chip .scsym{color:var(--hi);font-weight:700}.spike-chip .scdir.up{color:var(--G)}.spike-chip .scdir.dn{color:var(--R)}
-.spike-chip .scconf{color:var(--W)}
+#pgSig{flex-direction:column;overflow:hidden}
 /* hot banner */
-#hotBanner{display:none;background:linear-gradient(135deg,rgba(0,230,118,.07),rgba(41,121,255,.05));border:1px solid rgba(0,230,118,.2);border-radius:7px;padding:7px 11px;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.hb-lbl{font-family:var(--mono);font-size:8px;color:var(--G);letter-spacing:2px;text-transform:uppercase;white-space:nowrap}
-.hb-chips{display:flex;gap:5px;flex-wrap:wrap}
-.hc{background:rgba(0,230,118,.1);border:1px solid rgba(0,230,118,.25);border-radius:4px;padding:3px 8px;font-family:var(--mono);font-size:9px;cursor:pointer;display:flex;align-items:center;gap:5px}
-.hc:hover{background:rgba(0,230,118,.18)}.hc.SHORT{background:rgba(255,23,68,.1);border-color:rgba(255,23,68,.25)}
-.hc .hcsym{color:var(--hi);font-weight:700}.hc .hcsc{}.hcsc.up{color:var(--G)}.hcsc.dn{color:var(--R)}
-/* grids */
-.sec{margin-bottom:14px}
-.sectitle{font-family:var(--mono);font-size:8px;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:7px;display:flex;align-items:center;gap:6px}
-.sectitle.L{color:var(--G)}.sectitle.S{color:var(--R)}.sectitle.W{color:var(--dm)}.sectitle.G{color:var(--W)}
-.sbadge{font-family:var(--mono);font-size:8.5px;padding:1px 6px;border-radius:3px;font-weight:700}
-.sbadge.L{background:rgba(0,230,118,.1);color:var(--G)}.sbadge.S{background:rgba(255,23,68,.1);color:var(--R)}.sbadge.W{background:var(--s2);color:var(--dm)}.sbadge.G{background:rgba(255,171,0,.12);color:var(--W)}
-.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:9px}
-.empty-st{font-family:var(--mono);font-size:10px;color:var(--dm);padding:3px 2px}
-
-/* RIGHT SIDEBAR */
-#sbr{width:192px;flex-shrink:0;background:var(--s1);border-left:1px solid var(--bd);overflow-y:auto;padding:10px}
-.sbrt{font-family:var(--mono);font-size:7px;color:var(--dm);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px}
-.sbsep{height:1px;background:var(--bd);margin:7px 0}
-.sbst{display:flex;justify-content:space-between;align-items:center;padding:4px 6px;background:var(--s2);border-radius:4px;margin-bottom:3px}
-.sbk{font-family:var(--mono);font-size:8px;color:var(--dm)}
-.sbv{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--hi)}
-.sbv.up{color:var(--G)}.sbv.dn{color:var(--R)}.sbv.warn{color:var(--W)}
-.dist-row{display:flex;align-items:center;gap:5px;margin-bottom:3px}
-.dist-lbl{font-family:var(--mono);font-size:8px;min-width:30px}
-.dist-bar{flex:1;height:4px;background:var(--bd);border-radius:2px;overflow:hidden}
-.dist-fill{height:100%;border-radius:2px;transition:width .4s}
-.dist-n{font-family:var(--mono);font-size:8px;min-width:14px;text-align:right}
+#hotRow{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--s1);border-bottom:1px solid var(--bd);flex-shrink:0;overflow-x:auto;scrollbar-width:none}
+#hotRow::-webkit-scrollbar{display:none}
+.hot-lbl{font-family:var(--mono);font-size:10px;color:var(--Y);font-weight:700;white-space:nowrap;flex-shrink:0}
+.hot-chip{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;border:1px solid rgba(234,179,8,.25);background:rgba(234,179,8,.07);cursor:pointer;white-space:nowrap;flex-shrink:0;transition:.15s}
+.hot-chip:hover{border-color:rgba(234,179,8,.5)}
+.hot-chip .hc-sym{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--W)}
+.hot-chip .hc-dir{font-family:var(--mono);font-size:11px;font-weight:700}.hc-dir.up{color:var(--G)}.hc-dir.dn{color:var(--R)}
+.hot-chip .hc-sc{font-family:var(--mono);font-size:10px;color:var(--Y)}
+.spike-chip{border-color:rgba(139,92,246,.3);background:rgba(139,92,246,.07)}
+.spike-chip:hover{border-color:rgba(139,92,246,.6)}
+.spike-chip .hc-sc{color:#a78bfa}
+/* filter bar */
+#filterBar{display:flex;align-items:center;gap:6px;padding:8px 14px;background:var(--s1);border-bottom:1px solid var(--bd);flex-shrink:0;flex-wrap:wrap}
+.fbtn{padding:4px 12px;border-radius:5px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--bd);color:var(--DIM2);background:transparent;transition:.15s;white-space:nowrap}
+.fbtn:hover{color:var(--W);background:var(--s2)}.fbtn.on{border-color:var(--B);color:var(--B);background:rgba(59,130,246,.08)}
+.fct{font-family:var(--mono);font-size:11px;color:var(--DIM);margin-left:auto}
+/* scan progress */
+.scan-bar-wrap{height:2px;background:transparent;flex-shrink:0;position:relative;overflow:hidden}
+.scan-bar-fill{height:100%;background:linear-gradient(90deg,var(--B),var(--Y));transition:width .5s linear;position:absolute;top:0;left:0}
+/* main grid area */
+#sigScroll{flex:1;overflow-y:auto;padding:12px 14px;background:var(--bg)}
+.sec{margin-bottom:16px}
+.sec-title{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.sec-title h3{font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+.sec-title h3.G-lbl{color:var(--Y)}.sec-title h3.L-lbl{color:var(--G)}.sec-title h3.S-lbl{color:var(--R)}.sec-title h3.W-lbl{color:var(--DIM2)}
+.sec-badge{font-family:var(--mono);font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px}
+.sec-badge.G{background:rgba(234,179,8,.12);color:var(--Y)}.sec-badge.L{background:rgba(34,197,94,.1);color:var(--G)}.sec-badge.S{background:rgba(239,68,68,.1);color:var(--R)}.sec-badge.W{background:var(--s2);color:var(--DIM2)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}
+.empty-st{font-size:13px;color:var(--DIM);padding:4px 0}
 
 /* ── CARD ── */
-.card{background:var(--s1);border:1px solid var(--bd);border-radius:10px;overflow:hidden;transition:transform .1s,border-color .2s;position:relative;cursor:pointer}
-.card:hover{transform:translateY(-2px);border-color:var(--bd2);z-index:5;overflow:visible}
-.card.cL{border-color:rgba(0,230,118,.2)}.card.cS{border-color:rgba(255,23,68,.2)}
-.card.hot{box-shadow:0 0 14px rgba(0,230,118,.12)}.card.hotS{box-shadow:0 0 14px rgba(255,23,68,.12)}
-.card.spike-card{border-color:rgba(255,171,0,.3);box-shadow:0 0 10px rgba(255,171,0,.1)}
-.newbadge{position:absolute;top:-1px;right:10px;background:var(--W);color:#000;font-family:var(--mono);font-size:7px;font-weight:800;padding:2px 5px;border-radius:0 0 4px 4px;animation:pulse .9s infinite}
-.spikebadge{position:absolute;top:-1px;left:10px;background:var(--P);color:#fff;font-family:var(--mono);font-size:7px;font-weight:800;padding:2px 5px;border-radius:0 0 4px 4px;animation:pulse .6s infinite}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.95)}}
-/* score badge */
-.score-b{position:absolute;top:9px;left:9px;font-family:var(--mono);font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px}
-.score-b.hi-G{background:rgba(0,230,118,.2);color:var(--G);border:1px solid rgba(0,230,118,.3)}
-.score-b.hi-R{background:rgba(255,23,68,.2);color:var(--R);border:1px solid rgba(255,23,68,.3)}
-.score-b.neu{background:var(--s2);color:var(--dm);border:1px solid var(--bd)}
-/* header */
-.ch{display:flex;align-items:center;justify-content:flex-end;padding:9px 10px 5px}
-.chleft{display:flex;align-items:center;gap:8px;margin-right:auto;padding-left:26px}
-.cion{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9px;font-weight:700;flex-shrink:0}
-.cion.L{background:rgba(0,230,118,.12);color:var(--G);border:1px solid rgba(0,230,118,.22)}
-.cion.S{background:rgba(255,23,68,.12);color:var(--R);border:1px solid rgba(255,23,68,.22)}
-.cion.W{background:var(--s2);color:var(--dm);border:1px solid var(--bd)}
-.cname{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--hi)}
-.cpair{font-family:var(--mono);font-size:8.5px;color:var(--dm)}
-.cbadge{font-family:var(--mono);font-size:10px;font-weight:700;padding:3px 9px;border-radius:4px}
-.cbadge.L{background:rgba(0,230,118,.12);color:var(--G)}.cbadge.S{background:rgba(255,23,68,.12);color:var(--R)}.cbadge.W{background:var(--s2);color:var(--dm)}
-/* confidence */
-.conf-row{display:flex;justify-content:space-between;align-items:center;padding:0 10px 2px}
-.conf-lbl{font-family:var(--mono);font-size:8px;color:var(--dm)}
-.conf-pct{font-family:var(--mono);font-size:10px;font-weight:700}
-.conf-bar{height:3px;margin:0 10px 5px;background:var(--bd);border-radius:2px;overflow:hidden}
-.conf-fill{height:100%;border-radius:2px}
-.conf-fill.L{background:linear-gradient(90deg,var(--G),rgba(0,230,118,.4))}
-.conf-fill.S{background:linear-gradient(90deg,var(--R),rgba(255,23,68,.4))}
-.conf-fill.W{background:var(--dm)}
-/* price row — LIVE */
-.cpr{display:flex;align-items:baseline;gap:5px;padding:0 10px 5px}
-.cprice{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--hi);transition:color .15s}
-.cprice.flash-up{color:var(--G);animation:fup .5s ease}
-.cprice.flash-dn{color:var(--R);animation:fdn .5s ease}
-@keyframes fup{0%{color:var(--G);text-shadow:0 0 8px rgba(0,230,118,.6)}100%{color:var(--hi);text-shadow:none}}
-@keyframes fdn{0%{color:var(--R);text-shadow:0 0 8px rgba(255,23,68,.6)}100%{color:var(--hi);text-shadow:none}}
-.cchg{font-family:var(--mono);font-size:10px;font-weight:600}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:10px;overflow:hidden;cursor:pointer;transition:transform .1s,border-color .2s,box-shadow .2s;position:relative}
+.card:hover{transform:translateY(-2px);border-color:var(--bd2);box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.card.cL{border-color:rgba(34,197,94,.2)}.card.cS{border-color:rgba(239,68,68,.2)}
+.card.cHot{border-color:rgba(234,179,8,.3);box-shadow:0 0 12px rgba(234,179,8,.08)}
+.card.cSpike{border-color:rgba(139,92,246,.3)}
+.newbadge{position:absolute;top:-1px;right:12px;background:var(--Y);color:#000;font-family:var(--mono);font-size:8px;font-weight:800;padding:2px 6px;border-radius:0 0 5px 5px;animation:pulse .9s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+/* card header */
+.ch{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px}
+.ch-left{display:flex;align-items:center;gap:10px}
+.cion{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;font-weight:800;flex-shrink:0}
+.cion.L{background:rgba(34,197,94,.12);color:var(--G);border:1px solid rgba(34,197,94,.25)}
+.cion.S{background:rgba(239,68,68,.12);color:var(--R);border:1px solid rgba(239,68,68,.25)}
+.cion.W{background:var(--s2);color:var(--DIM);border:1px solid var(--bd)}
+.cname{font-size:17px;font-weight:800;color:var(--W);letter-spacing:-.3px}
+.cpair{font-family:var(--mono);font-size:10px;color:var(--DIM)}
+.ch-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.cbadge{font-family:var(--mono);font-size:11px;font-weight:700;padding:3px 10px;border-radius:5px}
+.cbadge.L{background:rgba(34,197,94,.1);color:var(--G)}.cbadge.S{background:rgba(239,68,68,.1);color:var(--R)}.cbadge.W{background:var(--s2);color:var(--DIM2)}
+/* score under badge */
+.cscore{font-family:var(--mono);font-size:11px;font-weight:700}
+.cscore.hot{color:var(--Y)}.cscore.ok{color:var(--G)}.cscore.risk{color:var(--R)}
+/* price row */
+.cpr{display:flex;align-items:baseline;gap:8px;padding:0 14px 6px}
+.cprice{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--W)}
+.cprice.up{animation:flashG .5s ease}
+.cprice.dn{animation:flashR .5s ease}
+@keyframes flashG{0%{color:var(--G);text-shadow:0 0 10px rgba(34,197,94,.5)}100%{color:var(--W);text-shadow:none}}
+@keyframes flashR{0%{color:var(--R);text-shadow:0 0 10px rgba(239,68,68,.5)}100%{color:var(--W);text-shadow:none}}
+.cchg{font-family:var(--mono);font-size:12px;font-weight:600}
 .cchg.up{color:var(--G)}.cchg.dn{color:var(--R)}
+/* entry zone */
+.centry{display:flex;align-items:center;justify-content:space-between;margin:0 14px 6px;padding:7px 10px;background:var(--s2);border-radius:6px;border-left:3px solid var(--Y)}
+.centry-lbl{font-size:11px;color:var(--DIM2);font-weight:600}
+.centry-val{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--Y)}
+.centry-range{font-family:var(--mono);font-size:10px;color:var(--W3)}
 /* countdown */
-.ccd{display:flex;align-items:center;gap:5px;padding:4px 10px;background:var(--s2);border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)}
-.ccdlbl{font-family:var(--mono);font-size:7.5px;color:var(--dm);white-space:nowrap}
-.ccdtime{font-family:var(--mono);font-size:12px;font-weight:700;min-width:46px}
-.ccdtime.L{color:var(--G)}.ccdtime.S{color:var(--R)}.ccdtime.W{color:var(--dm)}
-.ccdbar{flex:1;height:3px;background:var(--bd);border-radius:2px;overflow:hidden}
-.ccdfill{height:100%;border-radius:2px}
-.ccdfill.L{background:var(--G)}.ccdfill.S{background:var(--R)}.ccdfill.W{background:var(--dm)}
-/* trade setup box */
-.setup-box{margin:6px 10px;background:var(--s2);border-radius:6px;padding:7px 9px;border-left:3px solid var(--bd)}
-.setup-box.L{border-left-color:var(--G)}.setup-box.S{border-left-color:var(--R)}
-.setup-title{font-family:var(--mono);font-size:7.5px;color:var(--dm);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px}
-.setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.setup-item .sl{font-family:var(--mono);font-size:7.5px;color:var(--dm);text-transform:uppercase}
-.setup-item .sv{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--hi)}
-.setup-item .sv.up{color:var(--G)}.setup-item .sv.dn{color:var(--R)}.setup-item .sv.warn{color:var(--W)}.setup-item .sv.low{color:var(--G)}.setup-item .sv.med{color:var(--W)}.setup-item .sv.hi{color:var(--R)}
-/* TP levels */
-.tp-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:5px 10px}
-.tp-box{background:var(--s2);border-radius:4px;padding:4px 6px;text-align:center}
-.tp-box .tl{font-family:var(--mono);font-size:7px;color:var(--dm)}
-.tp-box .tv{font-family:var(--mono);font-size:10px;font-weight:700}
-/* open position on card */
-.pos-on-card{margin:5px 10px;background:rgba(0,0,0,.2);border-radius:5px;padding:6px 9px;border:1px solid var(--bd)}
-.poc-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
-.poc-dir{font-family:var(--mono);font-size:10px;font-weight:700}
-.poc-dir.L{color:var(--G)}.poc-dir.S{color:var(--R)}
-.poc-pnl{font-family:var(--mono);font-size:12px;font-weight:700}
-.poc-pnl.up{color:var(--G)}.poc-pnl.dn{color:var(--R)}
-.poc-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px}
-.poc-i .pl{font-family:var(--mono);font-size:7px;color:var(--dm)}
-.poc-i .pv{font-family:var(--mono);font-size:10px;color:var(--tx)}
+.ccd{display:flex;align-items:center;gap:6px;padding:5px 14px;background:var(--s2);border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)}
+.ccd-lbl{font-size:11px;color:var(--DIM2);font-weight:600;white-space:nowrap}
+.ccd-time{font-family:var(--mono);font-size:13px;font-weight:700;min-width:50px}.ccd-time.L{color:var(--G)}.ccd-time.S{color:var(--R)}.ccd-time.W{color:var(--DIM2)}
+.ccd-bar{flex:1;height:3px;background:var(--bd);border-radius:2px;overflow:hidden}
+.ccd-fill{height:100%;border-radius:2px}.ccd-fill.L{background:var(--G)}.ccd-fill.S{background:var(--R)}.ccd-fill.W{background:var(--DIM)}
+/* TP/SL levels */
+.clevels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 14px}
+.clv{background:var(--s2);border-radius:6px;padding:6px 8px}
+.clv-lbl{font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:2px}
+.clv-lbl.tp{color:var(--G)}.clv-lbl.sl{color:var(--R)}.clv-lbl.en{color:var(--B)}
+.clv-val{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--W)}
+/* setup row */
+.csetup{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:0 14px 8px}
+.cs{background:var(--s2);border-radius:5px;padding:5px 7px}
+.cs-lbl{font-size:10px;color:var(--DIM2);font-weight:600}
+.cs-val{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--W);margin-top:1px}
+.cs-val.up{color:var(--G)}.cs-val.dn{color:var(--R)}.cs-val.warn{color:var(--Y)}
 /* reasons */
-.cwhy{padding:3px 10px 5px;font-family:var(--mono);font-size:9px;color:var(--dm);line-height:1.6}
-.cwhy b{color:var(--tx)}
-/* safety */
-.safety-row{display:flex;align-items:center;justify-content:space-between;padding:4px 10px;background:var(--s2);border-top:1px solid var(--bd)}
-.safety-lbl{font-family:var(--mono);font-size:8px;color:var(--dm)}
-.safety-val{font-family:var(--mono);font-size:10px;font-weight:700}
-.safety-val.low{color:var(--G)}.safety-val.med{color:var(--W)}.safety-val.hi{color:var(--R)}.safety-val.ex{color:var(--P)}
-.exit-time{font-family:var(--mono);font-size:9px;color:var(--W)}
-/* hover trade */
-.ctrade{display:none;padding:8px 10px;background:var(--s3);border-top:1px solid var(--bd2)}
+.creasons{padding:4px 14px 8px;font-size:11px;color:var(--W3);line-height:1.7}
+.creasons b{color:var(--W)}
+/* open position on card */
+.cpos{margin:0 14px 8px;padding:8px 10px;background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.2);border-radius:7px}
+.cpos-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.cpos-dir{font-family:var(--mono);font-size:12px;font-weight:700}
+.cpos-dir.L{color:var(--G)}.cpos-dir.S{color:var(--R)}
+.cpos-pnl{font-family:var(--mono);font-size:14px;font-weight:700}
+.cpos-pnl.up{color:var(--G)}.cpos-pnl.dn{color:var(--R)}
+.cpos-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.cpos-i .pl{font-size:9px;color:var(--DIM2);font-weight:600;text-transform:uppercase}
+.cpos-i .pv{font-family:var(--mono);font-size:11px;color:var(--W3);font-weight:600}
+/* trade panel hover */
+.ctrade{display:none;padding:10px 14px;background:var(--s2);border-top:1px solid var(--bd)}
 .card:hover .ctrade{display:block}
-.ct-title{font-family:var(--mono);font-size:7.5px;color:var(--B);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px}
-.ct-row{display:flex;align-items:center;gap:5px;margin-bottom:5px}
-.ct-lbl{font-family:var(--mono);font-size:8px;color:var(--dm);min-width:55px}
-.ct-inp{background:var(--s2);border:1px solid var(--bd2);border-radius:3px;padding:3px 7px;color:var(--hi);font-family:var(--mono);font-size:11px;outline:none;width:85px}
+.ct-title{font-size:11px;font-weight:700;color:var(--B);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px}
+.ct-row{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.ct-lbl{font-size:12px;color:var(--DIM2);font-weight:600;min-width:60px}
+.ct-inp{background:var(--s1);border:1px solid var(--bd2);border-radius:5px;padding:4px 9px;color:var(--W);font-family:var(--mono);font-size:13px;font-weight:600;outline:none;width:100px}
 .ct-inp:focus{border-color:var(--B)}
-.ct-note{font-family:var(--mono);font-size:8px;color:var(--dm)}
-.cbtns{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-.btnL{background:var(--G);border:none;border-radius:4px;padding:8px 4px;font-family:var(--sans);font-weight:800;font-size:11px;color:#000;cursor:pointer;transition:.1s}
-.btnL:hover{filter:brightness(1.1)}
-.btnS{background:var(--R);border:none;border-radius:4px;padding:8px 4px;font-family:var(--sans);font-weight:800;font-size:11px;color:#fff;cursor:pointer;transition:.1s}
-.btnS:hover{filter:brightness(1.1)}
-.cchartbtn{width:100%;padding:6px;background:var(--s2);border:none;border-top:1px solid var(--bd);color:var(--dm);font-family:var(--mono);font-size:9px;cursor:pointer;transition:.15s;letter-spacing:.5px}
-.cchartbtn:hover{background:var(--s3);color:var(--hi)}
+.ct-note{font-size:11px;color:var(--DIM);font-weight:600}
+.cbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.btn-long{background:var(--G);border:none;border-radius:6px;padding:9px;font-family:var(--sans);font-size:13px;font-weight:800;color:#000;cursor:pointer;transition:.1s}
+.btn-long:hover{background:var(--Gd)}
+.btn-short{background:var(--R);border:none;border-radius:6px;padding:9px;font-family:var(--sans);font-size:13px;font-weight:800;color:#fff;cursor:pointer;transition:.1s}
+.btn-short:hover{background:var(--Rd)}
+.cchart-btn{width:100%;padding:7px;background:var(--s1);border:none;border-top:1px solid var(--bd);color:var(--DIM2);font-size:12px;font-weight:600;cursor:pointer;transition:.15s}
+.cchart-btn:hover{background:var(--s2);color:var(--W)}
 
 /* ── CHART MODAL ── */
-#modal{position:fixed;inset:0;background:rgba(2,4,10,.97);z-index:500;display:none;flex-direction:column}
+#modal{position:fixed;inset:0;background:rgba(2,3,7,.97);z-index:500;display:none;flex-direction:column}
 #modal.open{display:flex}
-#mhdr{display:flex;align-items:center;gap:7px;padding:7px 12px;background:var(--s1);border-bottom:1px solid var(--bd);flex-shrink:0;flex-wrap:wrap}
-#mcoin{font-family:var(--mono);font-size:14px;font-weight:700;color:var(--hi)}
-#mprice{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--hi)}
-.m-dir{font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:3px;font-weight:700}
-.m-dir.L{background:rgba(0,230,118,.12);color:var(--G)}.m-dir.S{background:rgba(255,23,68,.12);color:var(--R)}.m-dir.W{background:var(--s2);color:var(--dm)}
-#tfrow{display:flex;gap:2px}
-.tfbtn{padding:3px 8px;border-radius:3px;font-family:var(--mono);font-size:9.5px;cursor:pointer;color:var(--dm);background:var(--s2);border:1px solid var(--bd);transition:.15s}
-.tfbtn:hover{color:var(--tx)}.tfbtn.on{background:var(--s3);border-color:var(--bd2);color:var(--hi)}
-#layrow{display:flex;gap:2px}
-.laybtn{padding:2px 7px;border-radius:3px;font-family:var(--mono);font-size:8.5px;cursor:pointer;border:1px solid var(--bd);color:var(--dm);background:transparent;transition:.15s}
-.laybtn:hover{color:var(--tx)}.laybtn.on{border-color:var(--B);color:var(--B);background:rgba(41,121,255,.07)}
-#msigbar{display:flex;gap:10px;padding:5px 12px;background:rgba(8,12,26,.9);border-bottom:1px solid var(--bd);flex-wrap:wrap;flex-shrink:0;font-family:var(--mono);font-size:9.5px;align-items:center}
-#mclose{margin-left:auto;background:var(--s2);border:1px solid var(--bd);color:var(--tx);border-radius:4px;padding:4px 10px;cursor:pointer;font-family:var(--mono);font-size:10px;transition:.15s}
+#mhdr{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--s1);border-bottom:1px solid var(--bd);flex-shrink:0;flex-wrap:wrap}
+#mcoin{font-size:16px;font-weight:800;color:var(--W)}
+#mprice{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--W)}
+.m-dir{font-family:var(--mono);font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px}
+.m-dir.L{background:rgba(34,197,94,.12);color:var(--G)}.m-dir.S{background:rgba(239,68,68,.12);color:var(--R)}.m-dir.W{background:var(--s2);color:var(--DIM2)}
+#tfrow{display:flex;gap:3px}
+.tfbtn{padding:3px 9px;border-radius:4px;font-family:var(--mono);font-size:10px;font-weight:600;cursor:pointer;color:var(--DIM2);background:var(--s2);border:1px solid var(--bd);transition:.15s}
+.tfbtn:hover{color:var(--W)}.tfbtn.on{background:var(--s3);border-color:var(--bd2);color:var(--W)}
+#layrow{display:flex;gap:3px}
+.laybtn{padding:3px 8px;border-radius:4px;font-family:var(--mono);font-size:10px;font-weight:600;cursor:pointer;border:1px solid var(--bd);color:var(--DIM2);background:transparent;transition:.15s}
+.laybtn:hover{color:var(--W)}.laybtn.on{border-color:var(--B);color:var(--B);background:rgba(59,130,246,.08)}
+#msiginfo{padding:5px 14px;background:var(--s2);border-bottom:1px solid var(--bd);flex-shrink:0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-family:var(--mono);font-size:11px}
+#mclose{margin-left:auto;background:var(--s2);border:1px solid var(--bd);color:var(--W3);border-radius:6px;padding:5px 12px;cursor:pointer;font-size:12px;font-weight:700;transition:.15s}
 #mclose:hover{border-color:var(--R);color:var(--R)}
 #chartarea{flex:1;position:relative;overflow:hidden;background:var(--bg)}
 #cv{position:absolute;top:0;left:0}
 #rv{position:absolute;bottom:0;left:0}
-#ohlcvbox{position:absolute;top:7px;left:7px;background:rgba(4,6,14,.93);border:1px solid var(--bd2);border-radius:4px;padding:4px 8px;font-family:var(--mono);font-size:9px;display:none;gap:7px;flex-wrap:wrap;z-index:10;pointer-events:none}
+#ohlcvbox{position:absolute;top:8px;left:8px;background:rgba(10,11,14,.94);border:1px solid var(--bd2);border-radius:5px;padding:5px 10px;font-family:var(--mono);font-size:10px;display:none;gap:8px;flex-wrap:wrap;z-index:10;pointer-events:none}
 
-/* ── PORTFOLIO PAGE ── */
-#pgPort{flex-direction:column;overflow-y:auto;padding:12px;gap:10px;background:var(--bg)}
-.port-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
-.pstat{background:var(--s1);border:1px solid var(--bd);border-radius:7px;padding:10px 12px}
-.psl{font-family:var(--mono);font-size:7.5px;color:var(--dm);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:3px}
-.psv{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--hi)}
-.psv.up{color:var(--G)}.psv.dn{color:var(--R)}.psv.warn{color:var(--W)}
-.pss{font-family:var(--mono);font-size:8px;color:var(--dm);margin-top:1px}
-.ptitle{font-family:var(--mono);font-size:7.5px;color:var(--dm);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px}
-/* accuracy stats */
-.acc-big-panel{background:var(--s1);border:1px solid rgba(0,230,118,.2);border-radius:8px;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
-.abp-item .abl{font-family:var(--mono);font-size:8px;color:var(--dm);letter-spacing:1px;text-transform:uppercase}
-.abp-item .abv{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--hi)}
-.abp-item .abv.up{color:var(--G)}.abp-item .abv.dn{color:var(--R)}.abp-item .abv.warn{color:var(--W)}
-table.pt{width:100%;border-collapse:collapse;background:var(--s1);border-radius:7px;overflow:hidden}
-table.pt th{font-family:var(--mono);font-size:7.5px;color:var(--dm);letter-spacing:.8px;text-transform:uppercase;padding:6px 9px;text-align:left;background:var(--s2);border-bottom:1px solid var(--bd)}
-table.pt td{font-family:var(--mono);font-size:9.5px;padding:5px 9px;border-bottom:1px solid rgba(26,44,70,.4);color:var(--tx)}
-table.pt td.hi{color:var(--hi);font-weight:600}table.pt td.up{color:var(--G);font-weight:700}table.pt td.dn{color:var(--R);font-weight:700}
-table.pt tr:hover td{background:rgba(12,17,34,.5)}
-#eqWrap{background:var(--s1);border:1px solid var(--bd);border-radius:7px;padding:10px}
-#eqCv{width:100%;display:block}
+/* ── POSITIONS PAGE ── */
+#pgPos{flex-direction:column;overflow-y:auto;padding:14px;gap:12px;background:var(--bg)}
+.pos-card{background:var(--s1);border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+.pos-card.pos-L{border-color:rgba(34,197,94,.25)}.pos-card.pos-S{border-color:rgba(239,68,68,.25)}
+.pos-top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--bd)}
+.pos-coin{font-size:18px;font-weight:800;color:var(--W)}
+.pos-dir-badge{font-family:var(--mono);font-size:12px;font-weight:800;padding:4px 12px;border-radius:5px}
+.pos-dir-badge.L{background:rgba(34,197,94,.12);color:var(--G);border:1px solid rgba(34,197,94,.2)}
+.pos-dir-badge.S{background:rgba(239,68,68,.12);color:var(--R);border:1px solid rgba(239,68,68,.2)}
+.pos-pnl-big{font-family:var(--mono);font-size:22px;font-weight:700}
+.pos-pnl-big.up{color:var(--G)}.pos-pnl-big.dn{color:var(--R)}
+.pos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;padding:12px 14px;border-bottom:1px solid var(--bd)}
+.pos-item .pl{font-size:11px;color:var(--DIM2);font-weight:600;text-transform:uppercase}
+.pos-item .pv{font-family:var(--mono);font-size:14px;font-weight:700;color:var(--W);margin-top:2px}
+.pos-item .pv.up{color:var(--G)}.pos-item .pv.dn{color:var(--R)}.pos-item .pv.warn{color:var(--Y)}
+.pos-footer{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--s2)}
+.pos-timer{font-family:var(--mono);font-size:12px;color:var(--Y);font-weight:700}
+.pos-exit-bar{flex:1;height:5px;background:var(--bd);border-radius:3px;overflow:hidden}
+.pos-exit-fill{height:100%;background:linear-gradient(90deg,var(--G),var(--Y),var(--R));border-radius:3px}
+.close-btn{padding:5px 14px;background:none;border:1px solid var(--R);color:var(--R);border-radius:5px;font-size:12px;font-weight:700;cursor:pointer;transition:.15s}
+.close-btn:hover{background:var(--R);color:#fff}
+
+/* ── ACCURACY PAGE ── */
+#pgAcc{flex-direction:column;overflow-y:auto;padding:14px;gap:12px;background:var(--bg)}
+.acc-stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.acc-stat{background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:12px 14px}
+.acc-stat .asl{font-size:11px;color:var(--DIM2);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.acc-stat .asv{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--W);margin-top:4px}
+.acc-stat .asv.up{color:var(--G)}.acc-stat .asv.dn{color:var(--R)}.acc-stat .asv.warn{color:var(--Y)}
+.acc-stat .ass{font-size:11px;color:var(--DIM);margin-top:2px}
+.sim-title{font-size:15px;font-weight:800;color:var(--W);display:flex;justify-content:space-between;align-items:center}
+.sim-sub{font-size:12px;color:var(--DIM2);margin-top:4px}
+table.acc-tbl{width:100%;border-collapse:collapse;background:var(--s1);border-radius:8px;overflow:hidden}
+table.acc-tbl th{font-size:11px;font-weight:700;color:var(--DIM2);letter-spacing:.8px;text-transform:uppercase;padding:8px 12px;text-align:left;background:var(--s2);border-bottom:1px solid var(--bd)}
+table.acc-tbl td{font-family:var(--mono);font-size:12px;padding:7px 12px;border-bottom:1px solid rgba(42,49,64,.5);color:var(--W3)}
+table.acc-tbl td.hi{color:var(--W);font-weight:700}
+table.acc-tbl td.up{color:var(--G);font-weight:700}table.acc-tbl td.dn{color:var(--R);font-weight:700}
+table.acc-tbl td.warn{color:var(--Y);font-weight:700}
+table.acc-tbl tr:hover td{background:rgba(24,27,33,.6)}
+.del-btn{background:none;border:1px solid var(--bd);color:var(--DIM2);cursor:pointer;border-radius:4px;padding:2px 7px;font-size:11px;font-weight:700;transition:.15s}
+.del-btn:hover{border-color:var(--R);color:var(--R)}
+.del-all-btn{padding:6px 14px;background:none;border:1px solid var(--R);color:var(--R);border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;transition:.15s}
+.del-all-btn:hover{background:var(--R);color:#fff}
 
 /* ── ALARMS PAGE ── */
-#pgAlm{flex-direction:column;overflow-y:auto;padding:12px;gap:10px;background:var(--bg)}
-.af-form{background:var(--s1);border:1px solid var(--bd);border-radius:7px;padding:12px}
-.af-t{font-family:var(--mono);font-size:7.5px;color:var(--dm);letter-spacing:2px;text-transform:uppercase;margin-bottom:9px}
-.af-row{display:flex;flex-wrap:wrap;gap:7px;align-items:flex-end}
-.af-f{display:flex;flex-direction:column;gap:3px}
-.af-l{font-family:var(--mono);font-size:7.5px;color:var(--dm);letter-spacing:.5px;text-transform:uppercase}
-.af-i{background:var(--s2);border:1px solid var(--bd);border-radius:4px;padding:5px 9px;color:var(--hi);font-family:var(--mono);font-size:11px;outline:none;transition:.15s}
+#pgAlm{flex-direction:column;overflow-y:auto;padding:14px;gap:12px;background:var(--bg)}
+.af-form{background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:14px}
+.af-t{font-size:13px;font-weight:800;color:var(--W);margin-bottom:10px}
+.af-row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.af-f{display:flex;flex-direction:column;gap:4px}
+.af-l{font-size:11px;font-weight:700;color:var(--DIM2);text-transform:uppercase;letter-spacing:.5px}
+.af-i{background:var(--s2);border:1px solid var(--bd);border-radius:5px;padding:6px 10px;color:var(--W);font-family:var(--mono);font-size:13px;font-weight:600;outline:none;transition:.15s}
 .af-i:focus{border-color:var(--B)}
-select.af-i{cursor:pointer;appearance:none;padding-right:20px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='%232d4158'%3E%3Cpath d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 6px center}
+select.af-i{cursor:pointer;appearance:none;padding-right:24px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='%2364748b'%3E%3Cpath d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center}
 select.af-i option{background:var(--s2)}
 .af-types{display:flex;gap:4px}
-.af-type{padding:5px 10px;border-radius:4px;font-family:var(--mono);font-size:9px;cursor:pointer;border:1px solid var(--bd);color:var(--dm);background:transparent;transition:.15s}
-.af-type.above.sel{border-color:var(--G);color:var(--G);background:rgba(0,230,118,.06)}
-.af-type.below.sel{border-color:var(--R);color:var(--R);background:rgba(255,23,68,.06)}
-.af-add{padding:5px 12px;background:var(--B);border:none;border-radius:4px;color:#fff;font-family:var(--sans);font-weight:700;font-size:11px;cursor:pointer}
-.alm-list{display:flex;flex-direction:column;gap:5px}
-.alm-card{background:var(--s1);border:1px solid var(--bd);border-radius:6px;padding:8px 10px;display:flex;align-items:center;gap:8px}
-.alm-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
-.alm-info{flex:1}
-.alm-sym{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--hi)}
-.alm-det{font-family:var(--mono);font-size:8px;color:var(--dm);margin-top:1px}
-.alm-cur{font-family:var(--mono);font-size:9.5px;color:var(--tx)}
-.alm-del{background:none;border:1px solid var(--bd);border-radius:3px;color:var(--dm);cursor:pointer;padding:2px 7px;font-family:var(--mono);font-size:8.5px;transition:.15s}
+.af-type{padding:6px 12px;border-radius:5px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid var(--bd);color:var(--DIM2);background:transparent;transition:.15s}
+.af-type.above.sel{border-color:var(--G);color:var(--G);background:rgba(34,197,94,.06)}
+.af-type.below.sel{border-color:var(--R);color:var(--R);background:rgba(239,68,68,.06)}
+.af-add{padding:6px 16px;background:var(--B);border:none;border-radius:5px;color:#fff;font-size:13px;font-weight:800;cursor:pointer;transition:.15s}
+.af-add:hover{background:var(--Bd)}
+.alm-list{display:flex;flex-direction:column;gap:6px}
+.alm-card{background:var(--s1);border:1px solid var(--bd);border-radius:7px;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.alm-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.alm-sym{font-size:14px;font-weight:800;color:var(--W)}
+.alm-det{font-size:11px;color:var(--DIM2);font-weight:600;margin-top:1px}
+.alm-cur{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--W3)}
+.alm-del{background:none;border:1px solid var(--bd);border-radius:4px;color:var(--DIM2);cursor:pointer;padding:3px 8px;font-size:11px;font-weight:700;transition:.15s}
 .alm-del:hover{border-color:var(--R);color:var(--R)}
-.alm-done{opacity:.45}
+.alm-done{opacity:.4}
+
+/* ── NOTIFICATIONS CENTER ── */
+#notifPanel{position:fixed;top:60px;right:10px;width:320px;background:var(--s1);border:1px solid var(--bd);border-radius:10px;z-index:300;display:none;max-height:480px;overflow:hidden;flex-direction:column;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+#notifPanel.open{display:flex}
+.notif-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--bd)}
+.notif-hdr-title{font-size:14px;font-weight:800;color:var(--W)}
+.notif-clear{font-size:11px;font-weight:700;color:var(--R);cursor:pointer;background:none;border:none;padding:0}
+.notif-list{flex:1;overflow-y:auto;padding:8px}
+.notif-item{padding:8px 10px;border-radius:6px;margin-bottom:4px;border-left:3px solid var(--bd)}
+.notif-item.warn{border-left-color:var(--R);background:rgba(239,68,68,.05)}
+.notif-item.info{border-left-color:var(--B);background:rgba(59,130,246,.05)}
+.notif-item.signal{border-left-color:var(--G);background:rgba(34,197,94,.05)}
+.notif-item.spike{border-left-color:#a78bfa;background:rgba(139,92,246,.05)}
+.ni-title{font-size:12px;font-weight:700;color:var(--W)}
+.ni-body{font-size:11px;color:var(--DIM2);margin-top:2px}
+.ni-time{font-family:var(--mono);font-size:9px;color:var(--DIM);margin-top:3px}
 
 /* FOOTER */
-#footer{height:30px;background:var(--s1);border-top:1px solid var(--bd);display:flex;align-items:center;padding:0 10px;gap:6px;flex-shrink:0;overflow-x:auto}
+#footer{height:32px;background:var(--s1);border-top:1px solid var(--bd);display:flex;align-items:center;padding:0 14px;gap:8px;flex-shrink:0;overflow-x:auto;scrollbar-width:none}
+#footer::-webkit-scrollbar{display:none}
 .fi{display:flex;align-items:center;gap:4px;white-space:nowrap;flex-shrink:0}
-.fi-icon{font-size:11px}.fi-lbl{font-family:var(--mono);font-size:8px;font-weight:700;color:var(--hi)}
-.fi-desc{font-family:var(--mono);font-size:8px;color:var(--dm)}
-.fi-sep{width:1px;height:16px;background:var(--bd);flex-shrink:0}
+.fi-icon{font-size:12px}.fi-lbl{font-size:11px;font-weight:700;color:var(--W)}.fi-desc{font-size:11px;color:var(--DIM2)}
+.fi-sep{width:1px;height:18px;background:var(--bd);flex-shrink:0}
+/* scan countdown in footer */
+.scan-cd{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--Y);margin-left:auto;flex-shrink:0}
 
 /* TOASTS */
-#toasts{position:fixed;top:56px;right:8px;z-index:999;display:flex;flex-direction:column;gap:4px;pointer-events:none}
-.toast{background:var(--s2);border:1px solid var(--bd2);border-radius:5px;padding:6px 11px;font-family:var(--mono);font-size:9.5px;color:var(--hi);opacity:0;transform:translateX(12px);transition:.22s;max-width:290px;pointer-events:none}
+#toasts{position:fixed;top:62px;right:10px;z-index:999;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.toast{background:var(--s1);border:1px solid var(--bd2);border-radius:6px;padding:8px 13px;font-size:12px;font-weight:600;color:var(--W);opacity:0;transform:translateX(14px);transition:.22s;max-width:300px;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(0)}
-.toast.tL{border-left:2px solid var(--G)}.toast.tS{border-left:2px solid var(--R)}
-.toast.tN{border-left:2px solid var(--B)}.toast.tW{border-left:2px solid var(--W)}.toast.tP{border-left:2px solid var(--P)}
+.toast.tL{border-left:3px solid var(--G)}.toast.tS{border-left:3px solid var(--R)}
+.toast.tN{border-left:3px solid var(--B)}.toast.tW{border-left:3px solid var(--Y)}.toast.tP{border-left:3px solid #a78bfa}
 
-@media(max-width:680px){#sbl{display:none}#sbr{display:none}.cgrid{grid-template-columns:1fr}.ts{display:none}.vsep{display:none}#tickerWrap{display:none}}
+@media(max-width:640px){.cgrid{grid-template-columns:1fr}.ts{display:none}.vsep{display:none}#mktDir{display:none}}
 </style>
 </head>
 <body>
 <div id="ld">
-  <div class="ld-logo"><b>Crypto</b>Signal Pro</div>
+  <div class="ld-logo"><b>VurKaç</b> Signal Pro</div>
   <div class="ld-bar"><div class="ld-fill" id="ldFill"></div></div>
   <div class="ld-pct" id="ldPct">0%</div>
-  <div class="ld-msg" id="ldMsg">Tüm piyasa taranıyor...</div>
+  <div class="ld-msg" id="ldMsg">Piyasa verileri yükleniyor...</div>
 </div>
 <div id="shell">
   <div id="top">
-    <div class="logo"><b>Crypto</b>Signal Pro</div>
+    <div class="logo"><b>VurKaç</b></div>
     <div class="vsep"></div>
-    <div class="ts"><div class="tsl">BAKİYE</div><div class="tsv" id="t-bal">$10,000</div></div>
+    <div class="bal-wrap">
+      <div class="bal-lbl">BAKİYE $</div>
+      <input type="number" class="bal-inp" id="balInp" value="10000" min="1" onchange="updateBalance(this.value)" onclick="this.select()">
+    </div>
     <div class="vsep"></div>
     <div class="ts"><div class="tsl">POZ.</div><div class="tsv" id="t-pos">0</div></div>
     <div class="vsep"></div>
     <div class="ts"><div class="tsl">PNL</div><div class="tsv" id="t-pnl">$0.00</div></div>
     <div class="vsep"></div>
-    <div class="ts"><div class="tsl">DOĞRULUK</div><div class="tsv up" id="t-acc">—</div></div>
-    <div id="tickerWrap"><div id="tickerTrack"></div></div>
+    <div class="ts"><div class="tsl">BAŞARI</div><div class="tsv warn" id="t-acc">—</div></div>
+    <div id="mktDir">
+      <span class="mdir-lbl">PIYASA YÖNÜ →</span>
+      <div class="mdir-chips" id="mdirChips">
+        <span class="mdc neu">Yükleniyor...</span>
+      </div>
+    </div>
+    <div id="scanWrap">
+      <div class="sc-lbl">TARAMA</div>
+      <div class="sc-val" id="t-scan">—</div>
+    </div>
     <div class="top-r">
-      <div id="scanBadge"><div class="sdot off" id="sdot"></div><span id="sLbl">Hazırlanıyor</span></div>
       <div class="nav">
         <button class="nb on" onclick="goPage('pgSig',this)">Sinyaller</button>
-        <button class="nb" onclick="goPage('pgPort',this)">Portföy</button>
+        <button class="nb" onclick="goPage('pgPos',this)">Pozisyonlar</button>
+        <button class="nb" onclick="goPage('pgAcc',this)">Başarı Analizi</button>
         <button class="nb" onclick="goPage('pgAlm',this)">Alarmlar</button>
       </div>
-      <button id="rfBtn" onclick="manualRefresh()"><em class="ri">↺</em> Tara</button>
+      <button class="rfbtn" id="rfBtn" onclick="manualRefresh()"><em class="ri">↺</em> Tara</button>
+      <button class="notif-btn" onclick="toggleNotif()" title="Bildirimler"><span>🔔</span><div class="notif-dot" id="notifDot"></div></button>
       <div class="wsbadge"><div class="wsdot" id="wsdot"></div><span id="wsLbl">Bağlanıyor</span></div>
     </div>
   </div>
+
   <div id="pages">
     <!-- SIGNALS PAGE -->
     <div id="pgSig" class="page on">
-      <div id="sbl">
-        <div class="sbsec">Piyasa</div>
-        <div id="mktList"></div>
-        <div class="acc-panel">
-          <div class="acc-title">Başarı Oranı</div>
-          <div class="acc-big" id="acc-pct">—</div>
-          <div class="acc-sub" id="acc-sub">Sinyal bekleniyor</div>
-          <div class="acc-bar"><div class="acc-fill" id="acc-fill" style="width:0%"></div></div>
-        </div>
-        <div class="ctx-panel">
-          <div class="acc-title" style="margin-bottom:4px">Piyasa</div>
-          <div class="ctx-row"><span class="ctx-k">BTC</span><span class="ctx-v" id="ctx-bt">—</span></div>
-          <div class="ctx-row"><span class="ctx-k">Funding</span><span class="ctx-v" id="ctx-fr">—</span></div>
-          <div class="ctx-row"><span class="ctx-k">Duygu</span><span class="ctx-v" id="ctx-mo">NÖTR</span></div>
-        </div>
+      <div id="hotRow" style="display:none">
+        <span class="hot-lbl">🏆 HOT →</span>
+        <div id="hotChips" style="display:flex;gap:5px"></div>
       </div>
-      <div id="sigMain">
-        <!-- filter bar -->
-        <div id="filterBar">
-          <button class="fbtn on" onclick="setFilter('all',this)">Tümü</button>
-          <button class="fbtn" onclick="setFilter('highvol',this)">BTC/ETH/BNB/SOL</button>
-          <button class="fbtn" onclick="setFilter('lowvol',this)">Düşük Volatil</button>
-          <button class="fbtn" onclick="setFilter('hot',this)">85+ Skor</button>
-          <button class="fbtn" onclick="setFilter('spike',this)">⚡ Spike</button>
-          <span class="fsep"></span>
-          <span class="fcount" id="fcount">— coin</span>
-        </div>
-        <!-- spike banner -->
-        <div id="spikeBanner" style="display:none">
-          <div class="sb-title">⚡ Spike Fırsatları</div>
-          <div class="sb-chips" id="spikeChips"></div>
-        </div>
-        <!-- hot banner -->
-        <div id="hotBanner" style="display:none">
-          <span class="hb-lbl">🔥 85+ Skor</span>
-          <div class="hb-chips" id="hotChips"></div>
-        </div>
-        <!-- signal grids -->
-        <div class="sec"><div class="sectitle G">🏆 GARANTİ <span class="sbadge G" id="nb-G">0</span></div><div class="cgrid" id="grid-G"></div></div>
-        <div class="sec"><div class="sectitle L">▲ LONG <span class="sbadge L" id="nb-L">0</span></div><div class="cgrid" id="grid-L"></div></div>
-        <div class="sec"><div class="sectitle S">▼ SHORT <span class="sbadge S" id="nb-S">0</span></div><div class="cgrid" id="grid-S"></div></div>
-        <div class="sec"><div class="sectitle W">◎ BEKLE <span class="sbadge W" id="nb-W">0</span></div><div class="cgrid" id="grid-W"></div></div>
+      <div id="filterBar">
+        <button class="fbtn on" onclick="setFilter('all',this)">Tümü</button>
+        <button class="fbtn" onclick="setFilter('hv',this)">BTC/ETH/SOL/BNB</button>
+        <button class="fbtn" onclick="setFilter('hot',this)">🏆 85+ Skor</button>
+        <button class="fbtn" onclick="setFilter('spike',this)">⚡ Spike</button>
+        <button class="fbtn" onclick="setFilter('low',this)">Düşük Risk</button>
+        <span class="fct" id="fct">— coin</span>
       </div>
-      <div id="sbr">
-        <div class="sbrt">Dağılım</div>
-        <div class="dist-row"><span class="dist-lbl" style="color:var(--G)">Long</span><div class="dist-bar"><div class="dist-fill" id="df-L" style="background:var(--G)"></div></div><span class="dist-n" id="dn-L" style="color:var(--G)">0</span></div>
-        <div class="dist-row"><span class="dist-lbl" style="color:var(--R)">Short</span><div class="dist-bar"><div class="dist-fill" id="df-S" style="background:var(--R)"></div></div><span class="dist-n" id="dn-S" style="color:var(--R)">0</span></div>
-        <div class="dist-row"><span class="dist-lbl" style="color:var(--dm)">Bekle</span><div class="dist-bar"><div class="dist-fill" id="df-W" style="background:var(--dm)"></div></div><span class="dist-n" id="dn-W" style="color:var(--dm)">0</span></div>
-        <div class="sbsep"></div>
-        <div class="sbrt">Açık Pozisyonlar</div>
-        <div id="sbPoslist"><div class="sbst"><span class="sbk">Pozisyon yok</span></div></div>
-        <div class="sbsep"></div>
-        <div class="sbrt">Hesap</div>
-        <div class="sbst"><span class="sbk">Bakiye</span><span class="sbv" id="sb-bal">$10,000</span></div>
-        <div class="sbst"><span class="sbk">PNL</span><span class="sbv" id="sb-pnl">$0.00</span></div>
-        <div class="sbst"><span class="sbk">Win Rate</span><span class="sbv" id="sb-wr">—</span></div>
-        <div class="sbst"><span class="sbk">İşlem</span><span class="sbv" id="sb-tr">0</span></div>
-        <div class="sbsep"></div>
-        <div class="sbrt">Sinyal Doğruluğu</div>
-        <div class="sbst"><span class="sbk">Başarı</span><span class="sbv up" id="sb-acc">—</span></div>
-        <div class="sbst"><span class="sbk">TP Hit</span><span class="sbv up" id="sb-tp">0</span></div>
-        <div class="sbst"><span class="sbk">SL Hit</span><span class="sbv dn" id="sb-sl">0</span></div>
-        <div class="sbst"><span class="sbk">Toplam</span><span class="sbv" id="sb-total">0</span></div>
-        <div class="sbsep"></div>
-        <div class="sbrt">Zamanlama</div>
-        <div class="sbst"><span class="sbk">Son tarama</span><span class="sbv warn" id="sb-scan">—</span></div>
-        <div class="sbst"><span class="sbk">Coin sayısı</span><span class="sbv" id="sb-coins">—</span></div>
-        <div class="sbst"><span class="sbk">WS stream</span><span class="sbv" id="sb-ws">—</span></div>
+      <div style="height:2px;background:transparent;flex-shrink:0;position:relative;overflow:hidden">
+        <div id="scanBarFill" style="position:absolute;top:0;left:0;height:100%;background:linear-gradient(90deg,var(--B),var(--Y));width:0%;transition:width .5s linear"></div>
+      </div>
+      <div id="sigScroll">
+        <div class="sec"><div class="sec-title"><h3 class="G-lbl">🏆 GARANTİ SİNYALLER</h3><span class="sec-badge G" id="nb-G">0</span></div><div class="cgrid" id="grid-G"></div></div>
+        <div class="sec"><div class="sec-title"><h3 class="L-lbl">▲ LONG</h3><span class="sec-badge L" id="nb-L">0</span></div><div class="cgrid" id="grid-L"></div></div>
+        <div class="sec"><div class="sec-title"><h3 class="S-lbl">▼ SHORT</h3><span class="sec-badge S" id="nb-S">0</span></div><div class="cgrid" id="grid-S"></div></div>
+        <div class="sec"><div class="sec-title"><h3 class="W-lbl">◎ BEKLE</h3><span class="sec-badge W" id="nb-W">0</span></div><div class="cgrid" id="grid-W"></div></div>
       </div>
     </div>
-    <!-- PORTFOLIO -->
-    <div id="pgPort" class="page">
-      <div class="port-grid" id="portStats"></div>
-      <!-- Accuracy panel -->
-      <div class="acc-big-panel" id="accPanel"></div>
-      <div><div class="ptitle">Sinyal Geçmişi (Signal Accuracy)</div>
-        <table class="pt"><thead><tr><th>Coin</th><th>Sinyal</th><th>Giriş</th><th>TP</th><th>SL</th><th>Sonuç</th><th>Zaman</th></tr></thead><tbody id="sigHistBody"></tbody></table>
-      </div>
-      <div><div class="ptitle">Açık Pozisyonlar</div>
-        <table class="pt"><thead><tr><th>Coin</th><th>Yön</th><th>Giriş</th><th>Anlık</th><th>Lev</th><th>PNL</th><th>Çıkış</th><th>İşlem</th></tr></thead><tbody id="posBody"></tbody></table>
-      </div>
-      <div id="eqWrap"><div class="ptitle">Equity Curve</div><canvas id="eqCv" height="110"></canvas></div>
-      <div><div class="ptitle">İşlem Geçmişi</div>
-        <table class="pt"><thead><tr><th>Coin</th><th>Yön</th><th>Giriş</th><th>Çıkış</th><th>Lev</th><th>PNL</th><th>Süre</th></tr></thead><tbody id="histBody"></tbody></table>
+
+    <!-- POSITIONS PAGE -->
+    <div id="pgPos" class="page">
+      <div id="posPage" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--bg)">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:18px;font-weight:800;color:var(--W)">Açık Pozisyonlar</div>
+          <div id="posStats" style="display:flex;gap:12px;font-family:var(--mono);font-size:13px"></div>
+        </div>
+        <div id="posCards"><div style="font-size:14px;color:var(--DIM2);padding:20px 0;text-align:center">Açık pozisyon yok</div></div>
+        <div style="font-size:16px;font-weight:800;color:var(--W);margin-top:8px">Kapalı Pozisyonlar</div>
+        <table class="acc-tbl"><thead><tr><th>Coin</th><th>Yön</th><th>Giriş</th><th>Çıkış</th><th>Lev</th><th>PNL</th><th>PNL%</th><th>Süre</th><th></th></tr></thead><tbody id="histBody"></tbody></table>
       </div>
     </div>
-    <!-- ALARMS -->
+
+    <!-- ACCURACY PAGE -->
+    <div id="pgAcc" class="page">
+      <div id="accStats" style="display:flex;flex-direction:column;gap:12px;flex:1;overflow-y:auto;padding:14px;background:var(--bg)">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <div style="font-size:18px;font-weight:800;color:var(--W)">Başarı & Simülasyon Analizi</div>
+          <button class="del-all-btn" onclick="clearAllSignalHistory()">Tüm Kaydı Temizle</button>
+        </div>
+        <div class="acc-stats-grid" id="accStatGrid"></div>
+        <div style="font-size:16px;font-weight:800;color:var(--W)">Sinyal Geçmişi — Eğer girseydin...</div>
+        <div style="font-size:12px;color:var(--DIM2)">Her sinyal için giriş yapsaydın ne kadar kazanır/kaybederdin simülasyonu</div>
+        <table class="acc-tbl"><thead><tr><th>Coin</th><th>Yön</th><th>Giriş</th><th>TP2</th><th>SL</th><th>Sonuç</th><th>Sim. PNL</th><th>Zaman</th><th></th></tr></thead><tbody id="sigHistBody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ALARMS PAGE -->
     <div id="pgAlm" class="page">
-      <div class="af-form">
-        <div class="af-t">Fiyat Alarmı Ekle</div>
-        <div class="af-row">
-          <div class="af-f"><div class="af-l">Coin</div><select class="af-i" id="almCoin"></select></div>
-          <div class="af-f"><div class="af-l">Fiyat</div><input type="number" class="af-i" id="almPrice" placeholder="0.00" style="width:115px"></div>
-          <div class="af-f"><div class="af-l">Tür</div><div class="af-types"><button class="af-type above sel" id="afAbove" onclick="setAlmType('above')">▲ Yukarı</button><button class="af-type below" id="afBelow" onclick="setAlmType('below')">▼ Aşağı</button></div></div>
-          <div class="af-f" style="justify-content:flex-end"><button class="af-add" onclick="addAlarm()">+ Ekle</button></div>
+      <div style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;background:var(--bg)">
+        <div class="af-form">
+          <div class="af-t">Fiyat Alarmı Ekle</div>
+          <div class="af-row">
+            <div class="af-f"><div class="af-l">Coin</div><select class="af-i" id="almCoin"></select></div>
+            <div class="af-f"><div class="af-l">Hedef Fiyat</div><input type="number" class="af-i" id="almPrice" placeholder="0.00" style="width:120px"></div>
+            <div class="af-f"><div class="af-l">Tür</div><div class="af-types"><button class="af-type above sel" id="afAbove" onclick="setAlmType('above')">▲ Yukarı</button><button class="af-type below" id="afBelow" onclick="setAlmType('below')">▼ Aşağı</button></div></div>
+            <div class="af-f" style="justify-content:flex-end"><button class="af-add" onclick="addAlarm()">+ Alarm Ekle</button></div>
+          </div>
         </div>
+        <div style="font-size:15px;font-weight:800;color:var(--W)">Aktif Alarmlar</div>
+        <div class="alm-list" id="almList"><div class="empty-st">Alarm yok</div></div>
       </div>
-      <div><div class="ptitle">Aktif Alarmlar</div><div class="alm-list" id="almList"></div></div>
     </div>
   </div>
+
   <div id="footer">
-    <div class="fi"><span class="fi-icon">🏆</span><span class="fi-lbl">GARANTİ:</span><span class="fi-desc">85+ güv · 40-50x · 2-4 saat</span></div>
+    <div class="fi"><span class="fi-icon">🏆</span><span class="fi-lbl">GARANTİ:</span><span class="fi-desc">85+ skor · maks. kaldıraç · 2-4 saat</span></div>
     <div class="fi-sep"></div>
-    <div class="fi"><span class="fi-icon">⚡</span><span class="fi-lbl">GÜÇLÜ:</span><span class="fi-desc">70+ güv · 25x · 1-2 saat</span></div>
+    <div class="fi"><span class="fi-icon">⚡</span><span class="fi-lbl">SPIKE:</span><span class="fi-desc">Anlık hacim patlaması tespit edildi</span></div>
     <div class="fi-sep"></div>
-    <div class="fi"><span class="fi-icon">⚡</span><span class="fi-lbl">SPIKE:</span><span class="fi-desc">Hacim/Wick algılandı · Hızlı giriş</span></div>
-    <div class="fi-sep"></div>
-    <div class="fi"><span class="fi-icon">📊</span><span class="fi-lbl">Başarı Oranı:</span><span class="fi-desc" id="footer-acc">TP/SL takibi devrede</span></div>
+    <div class="fi"><span class="fi-icon">⏱</span><span class="fi-lbl">Sonraki tarama:</span><div class="scan-cd" id="footerScan">—</div></div>
   </div>
 </div>
+
 <!-- CHART MODAL -->
 <div id="modal">
   <div id="mhdr">
-    <div id="mcoin">—</div><div id="mprice">—</div>
+    <div id="mcoin">—</div>
+    <div id="mprice">—</div>
     <div id="mdirbadge" class="m-dir W">BEKLE</div>
     <div id="tfrow"></div>
     <div id="layrow">
@@ -490,24 +464,32 @@ select.af-i option{background:var(--s2)}
       <button class="laybtn on" data-l="bb" onclick="togL(this)">BB</button>
       <button class="laybtn on" data-l="fib" onclick="togL(this)">Fib</button>
       <button class="laybtn on" data-l="sr" onclick="togL(this)">S/R</button>
-      <button class="laybtn on" data-l="vol" onclick="togL(this)">VOL</button>
+      <button class="laybtn on" data-l="vol" onclick="togL(this)">Vol</button>
       <button class="laybtn on" data-l="ich" onclick="togL(this)">Ich</button>
       <button class="laybtn on" data-l="rsi" onclick="togL(this)">RSI</button>
     </div>
     <button id="mclose" onclick="closeChart()">✕ Kapat</button>
   </div>
-  <div id="msigbar"><span style="color:var(--dm)">Coin seçin</span></div>
+  <div id="msiginfo"></div>
   <div id="chartarea"><canvas id="cv"></canvas><canvas id="rv"></canvas><div id="ohlcvbox"></div></div>
 </div>
-<div id="toasts"></div>
 
+<!-- NOTIFICATION PANEL -->
+<div id="notifPanel">
+  <div class="notif-hdr">
+    <div class="notif-hdr-title">🔔 Bildirimler</div>
+    <button class="notif-clear" onclick="clearNotifs()">Tümünü Temizle</button>
+  </div>
+  <div class="notif-list" id="notifList"><div style="padding:16px;font-size:13px;color:var(--DIM2);text-align:center">Henüz bildirim yok</div></div>
+</div>
+
+<div id="toasts"></div>
 <script>
 'use strict';
-// ════════════════════════════════════════
-// CONSTANTS & HELPERS
-// ════════════════════════════════════════
-const HIGH_VOL_COINS = ['BTCUSDT','ETHUSDT','BNBUSDT','SOLUSDT','XRPUSDT','LINKUSDT','AVAXUSDT','ADAUSDT'];
-const TFS = ['3m','15m','1h'];
+// ═══════════════════════════════════
+// CONSTANTS
+// ═══════════════════════════════════
+const HV = ['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT','LINKUSDT','AVAXUSDT','ADAUSDT'];
 const $ = id => document.getElementById(id);
 const fmtP = p => {
   if(p==null||isNaN(p)) return '—';
@@ -516,393 +498,274 @@ const fmtP = p => {
   if(p>=1) return p.toFixed(4);
   return p.toFixed(6);
 };
-const fmtDur = ms => {const m=Math.floor(ms/60000),h=Math.floor(m/60);return h>0?`${h}sa ${m%60}dk`:`${m}dk`};
-const fmtSecs = s => {if(s<=0)return'0s';const m=Math.floor(s/60),sec=s%60;return m>0?`${m}d ${sec}s`:`${sec}s`};
+const fmtDur = ms => { const m=Math.floor(ms/60000),h=Math.floor(m/60); return h>0?`${h}sa ${m%60}dk`:`${m}dk`; };
+const fmtSecs = s => { if(s<=0)return'0s'; const m=Math.floor(s/60),sec=s%60; return m>0?`${m}d ${sec}s`:`${sec}s`; };
 const SYM = c => c.replace('USDT','');
 const PAIR = c => SYM(c)+'/USDT';
+const LS_TRADES = 'vk_trades_v2';
+const LS_SIG_HIST = 'vk_sighist_v2';
 
-function toast(msg, cls='tN') {
-  const w = $('toasts');
-  const el = document.createElement('div');
-  el.className = 'toast ' + cls;
-  el.textContent = msg;
-  w.appendChild(el);
-  requestAnimationFrame(() => el.classList.add('show'));
-  setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 260); }, 4500);
-}
-function playSound(type) {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const freqs = type==='perfect'?[523,659,784]:type==='signal'?[660]:type==='spike'?[400,600]:[350];
-    freqs.forEach((f,i) => {
-      setTimeout(() => {
-        const o=ctx.createOscillator(), g=ctx.createGain();
-        o.connect(g); g.connect(ctx.destination);
-        o.frequency.value=f; g.gain.value=0.25;
-        o.start(); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+0.25);
-        o.stop(ctx.currentTime+0.25);
-      }, i*120);
-    });
-  } catch(e) {}
-}
-function setLdBar(pct) {
-  if($('ldFill')) $('ldFill').style.width = pct+'%';
-  if($('ldPct')) $('ldPct').textContent = Math.round(pct)+'%';
-}
-function ldMsg(msg) { if($('ldMsg')) $('ldMsg').textContent = msg; }
+function toast(msg,cls='tN'){const w=$('toasts');const el=document.createElement('div');el.className='toast '+cls;el.textContent=msg;w.appendChild(el);requestAnimationFrame(()=>el.classList.add('show'));setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),260)},4500)}
 
-// ════════════════════════════════════════
-// STATE
-// ════════════════════════════════════════
-let COINS = [];
-const G = {
-  price:{}, prev:{}, ticker24:{},
+function playSound(t){
+  try{const c=new(window.AudioContext||window.webkitAudioContext)();
+  const fs=t==='perfect'?[523,659,784]:t==='signal'?[660]:t==='spike'?[400,600]:[350];
+  fs.forEach((f,i)=>setTimeout(()=>{const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=f;g.gain.value=0.2;o.start();g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+0.2);o.stop(c.currentTime+0.2)},i*110))
+  }catch{}
+}
+
+// ═══════════════════════════════════
+// STATE — localStorage persistence
+// ═══════════════════════════════════
+let COINS=[];
+const G={
+  price:{},prev:{},ticker24:{},
   candles:{},
-  sig:{}, sigAge:{}, sigPrev:{},
+  sig:{},sigAge:{},
   safetyScores:{},
-  // Signal accuracy tracking
-  sigHistory:[], // {coin, dir, entry, tp, sl, result:'pending'|'TP'|'SL', openTime, closeTime}
-  // Spike detection
-  spikes:{}, // coin -> {dir, conf, time}
-  // Market context
-  mkt:{btcTrend:'—', funding:0, frLabel:'—', mood:'NÖTR'},
-  // Trading
-  balance:10000, startBal:10000,
-  positions:[], history:[], totalPnl:0, wins:0,
+  spikes:{},
+  mkt:{btcTrend:'—',funding:0,mood:'NÖTR',fearGreed:'—'},
+  // Persisted via localStorage
+  balance:10000,startBal:10000,
+  positions:[], // loaded from LS
+  history:[],   // loaded from LS
+  sigHistory:[], // loaded from LS
+  totalPnl:0,wins:0,
   equity:[10000],
-  // Alarms
-  alarms:[], almType:'above',
+  alarms:[],almType:'above',
   // Chart
-  chartCoin:null, chartTF:'15m',
+  chartCoin:null,chartTF:'15m',
   layers:{ema:true,bb:true,fib:true,sr:true,vol:true,ich:true,rsi:true},
   mouse:{x:0,y:0,inside:false},
   raf:null,
-  // Filter
   filter:'all',
-  // WS
-  ws:null, ws2:null,
-  rfLock:false, cdTO:null, autoTO:null, scanTO:null, scanNext:null,
+  ws:null,ws2:null,
+  rfLock:false,cdTO:null,scanTO:null,scanNext:null,
+  notifs:[],
 };
-const _grid = {};
-['grid-G','grid-L','grid-S','grid-W'].forEach(id => _grid[id] = null);
+const _grid={};['grid-G','grid-L','grid-S','grid-W'].forEach(id=>_grid[id]=null);
 
-// ════════════════════════════════════════
-// NAV & PAGES
-// ════════════════════════════════════════
-function goPage(id, btn) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
-  document.querySelectorAll('.nb').forEach(b => b.classList.remove('on'));
-  $(id).classList.add('on'); btn.classList.add('on');
-  if(id==='pgPort') renderPortfolio();
-  if(id==='pgAlm') renderAlmList();
+// Load from localStorage
+function loadFromLS(){
+  try{
+    const saved=localStorage.getItem(LS_TRADES);
+    if(saved){const d=JSON.parse(saved);G.balance=d.balance||10000;G.startBal=d.startBal||10000;G.positions=d.positions||[];G.history=d.history||[];G.totalPnl=d.totalPnl||0;G.wins=d.wins||0;G.equity=d.equity||[G.balance];
+      // Recalc balance input
+      $('balInp').value=G.balance.toFixed(2);
+    }
+  }catch{}
+  try{
+    const sh=localStorage.getItem(LS_SIG_HIST);
+    if(sh) G.sigHistory=JSON.parse(sh);
+  }catch{}
 }
-function setFilter(f, btn) {
-  G.filter = f;
-  document.querySelectorAll('#filterBar .fbtn').forEach(b => b.classList.remove('on','onG'));
-  btn.classList.add(f==='hot'?'onG':'on');
-  renderAll(true);
+function saveToLS(){
+  try{localStorage.setItem(LS_TRADES,JSON.stringify({balance:G.balance,startBal:G.startBal,positions:G.positions,history:G.history,totalPnl:G.totalPnl,wins:G.wins,equity:G.equity}))}catch{}
+  try{localStorage.setItem(LS_SIG_HIST,JSON.stringify(G.sigHistory.slice(-200)))}catch{}
 }
 
-// ════════════════════════════════════════
+// ═══════════════════════════════════
+// NOTIFICATIONS CENTER
+// ═══════════════════════════════════
+function addNotif(title,body,type='info'){
+  G.notifs.unshift({title,body,type,time:Date.now()});
+  if(G.notifs.length>50) G.notifs.pop();
+  $('notifDot').classList.add('show');
+  renderNotifs();
+}
+function renderNotifs(){
+  const list=$('notifList');if(!list)return;
+  if(!G.notifs.length){list.innerHTML='<div style="padding:16px;font-size:13px;color:var(--DIM2);text-align:center">Henüz bildirim yok</div>';return}
+  list.innerHTML=G.notifs.slice(0,30).map(n=>`<div class="notif-item ${n.type}"><div class="ni-title">${n.title}</div><div class="ni-body">${n.body}</div><div class="ni-time">${new Date(n.time).toLocaleTimeString('tr-TR')}</div></div>`).join('');
+}
+function clearNotifs(){G.notifs=[];$('notifDot').classList.remove('show');renderNotifs()}
+function toggleNotif(){$('notifPanel').classList.toggle('open');if($('notifPanel').classList.contains('open')){$('notifDot').classList.remove('show');renderNotifs()}}
+
+// ═══════════════════════════════════
+// NAV
+// ═══════════════════════════════════
+function goPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  $(id).classList.add('on');btn.classList.add('on');
+  if(id==='pgPos')renderPositionsPage();
+  if(id==='pgAcc')renderAccPage();
+  if(id==='pgAlm')renderAlmList();
+}
+function setFilter(f,btn){G.filter=f;document.querySelectorAll('#filterBar .fbtn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderAll(true)}
+function updateBalance(val){G.balance=Math.max(1,parseFloat(val)||10000);G.startBal=G.balance;G.equity=[G.balance];saveToLS();updateTopbar();toast(`Bakiye güncellendi: $${G.balance.toFixed(2)}`,'tN')}
+
+// ═══════════════════════════════════
 // DATA FETCH
-// ════════════════════════════════════════
-async function fetchAllCoins() {
-  try {
-    const r = await fetch('https://api.binance.com/api/v3/ticker/24hr');
-    const d = await r.json();
-    const ranked = d
-      .filter(t => t.symbol.endsWith('USDT'))
-      .map(t => ({
-        sym: t.symbol,
-        vol: +t.quoteVolume,
-        chg: Math.abs(+t.priceChangePercent),
-        trades: +t.count,
-        price: +t.lastPrice
-      }))
-      .filter(t => t.vol > 2000000 && t.trades > 1000 && t.price > 0.0000001)
-      .sort((a,b) => b.vol*b.chg - a.vol*a.chg)
-      .slice(0, 100)
-      .map(t => t.sym);
-    // Store ticker data
-    d.forEach(t => {
-      if(COINS.includes(t.symbol)||ranked.includes(t.symbol))
-        G.ticker24[t.symbol] = {vol:+t.quoteVolume, chg:+t.priceChangePercent, high:+t.highPrice, low:+t.lowPrice, trades:+t.count};
-    });
+// ═══════════════════════════════════
+async function fetchAllCoins(){
+  try{
+    const r=await fetch('https://api.binance.com/api/v3/ticker/24hr');
+    const d=await r.json();
+    const ranked=d.filter(t=>t.symbol.endsWith('USDT'))
+      .map(t=>({sym:t.symbol,vol:+t.quoteVolume,chg:Math.abs(+t.priceChangePercent),trades:+t.count,price:+t.lastPrice}))
+      .filter(t=>t.vol>2000000&&t.trades>1000&&t.price>0.000001)
+      .sort((a,b)=>b.vol*b.chg-a.vol*a.chg)
+      .slice(0,120).map(t=>t.sym);
+    d.forEach(t=>{if(ranked.includes(t.symbol))G.ticker24[t.symbol]={vol:+t.quoteVolume,chg:+t.priceChangePercent,high:+t.highPrice,low:+t.lowPrice}});
     return ranked;
-  } catch(e) {
-    console.warn('fetchAllCoins failed:', e);
-    return HIGH_VOL_COINS;
-  }
+  }catch{return HV}
 }
-async function fetchKlines(coin, tf, limit=200) {
-  try {
-    const r = await fetch(`https://api.binance.com/api/v3/klines?symbol=${coin}&interval=${tf}&limit=${limit}`);
-    if(!r.ok) return false;
-    const d = await r.json();
-    if(!G.candles[coin]) G.candles[coin] = {};
-    G.candles[coin][tf] = d.map(k => ({t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}));
-    if(!G.price[coin] && d.length) G.price[coin] = +d[d.length-1][4];
+async function fetchKlines(coin,tf,limit=200){
+  try{
+    const r=await fetch(`https://api.binance.com/api/v3/klines?symbol=${coin}&interval=${tf}&limit=${limit}`);
+    if(!r.ok)return false;
+    const d=await r.json();
+    if(!G.candles[coin])G.candles[coin]={};
+    G.candles[coin][tf]=d.map(k=>({t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}));
+    if(!G.price[coin]&&d.length)G.price[coin]=+d[d.length-1][4];
     return true;
-  } catch { return false; }
+  }catch{return false}
 }
-async function fetchFunding() {
-  try {
-    const r = await fetch('https://fapi.binance.com/fapi/v1/fundingRate?symbol=BTCUSDT&limit=3');
-    if(!r.ok) return;
-    const d = await r.json();
-    if(d.length) G.mkt.funding = +d[d.length-1].fundingRate;
-  } catch {}
+async function fetchFunding(){
+  try{const r=await fetch('https://fapi.binance.com/fapi/v1/fundingRate?symbol=BTCUSDT&limit=3');if(!r.ok)return;const d=await r.json();if(d.length)G.mkt.funding=+d[d.length-1].fundingRate}catch{}
+}
+async function fetchFearGreed(){
+  try{const r=await fetch('https://api.alternative.me/fng/?limit=1');if(!r.ok)return;const d=await r.json();if(d.data?.[0])G.mkt.fearGreed=d.data[0].value+' '+d.data[0].value_classification}catch{}
 }
 
-// ════════════════════════════════════════
-// WEBSOCKET — split for 200+ coins
-// ════════════════════════════════════════
-function wsMsg(e) {
-  let msg; try { msg = JSON.parse(e.data); } catch { return; }
-  if(!msg.data) return;
-  const d = msg.data, coin = d.s;
-  if(!COINS.includes(coin)) return;
-  const oldP = G.price[coin];
-  G.prev[coin] = oldP || +d.c;
-  G.price[coin] = +d.c;
-  // update 1m candle tail
-  const a1 = G.candles[coin]?.['1m'];
-  if(a1?.length) { const l=a1[a1.length-1]; l.c=+d.c; l.h=Math.max(l.h,+d.c); l.l=Math.min(l.l,+d.c); }
-  // Live DOM update — price flash
-  liveUpdateCoin(coin, +d.c, oldP);
+// ═══════════════════════════════════
+// WEBSOCKET
+// ═══════════════════════════════════
+function wsHandler(e){
+  let msg;try{msg=JSON.parse(e.data)}catch{return}
+  if(!msg.data)return;
+  const d=msg.data,coin=d.s;
+  if(!COINS.includes(coin))return;
+  const old=G.price[coin];
+  G.prev[coin]=old||+d.c;
+  G.price[coin]=+d.c;
+  const a1=G.candles[coin]?.['1m'];
+  if(a1?.length){const l=a1[a1.length-1];l.c=+d.c;l.h=Math.max(l.h,+d.c);l.l=Math.min(l.l,+d.c)}
+  liveUpdateCoin(coin,+d.c,old);
   checkPositions(coin);
-  checkAlarmsCoin(coin, +d.c);
-  // Track signal accuracy
-  trackSignalResult(coin, +d.c);
-  if(G.chartCoin===coin) scheduleChartDraw();
+  checkAlarmsCoin(coin,+d.c);
+  trackSigResult(coin,+d.c);
+  if(G.chartCoin===coin)scheduleChartDraw();
 }
-function connectWS() {
-  [G.ws, G.ws2].forEach(w => { if(w) try { w.close(); } catch {} });
-  const half = Math.ceil(COINS.length/2);
-  const make = (coins, primary) => {
-    if(!coins.length) return null;
-    const streams = coins.map(c=>`${c.toLowerCase()}@miniTicker`).join('/');
-    const ws = new WebSocket(`wss://stream.binance.com:9443/stream?streams=${streams}`);
-    ws.onopen = () => {
-      if(primary) {
-        $('wsdot').classList.add('on');
-        $('wsLbl').textContent = 'Canlı';
-        $('sb-ws').textContent = COINS.length + ' coin';
-        $('sdot').className = 'sdot live';
-        $('sLbl').textContent = 'Canlı · '+COINS.length+' coin';
-      }
-    };
-    ws.onmessage = wsMsg;
-    ws.onclose = () => {
-      if(primary) { $('wsdot').classList.remove('on'); $('wsLbl').textContent = 'Yeniden…'; }
-      setTimeout(connectWS, 3500);
-    };
-    ws.onerror = () => ws.close();
+function connectWS(){
+  [G.ws,G.ws2].forEach(w=>{if(w)try{w.close()}catch{}});
+  const half=Math.ceil(COINS.length/2);
+  const make=(coins,primary)=>{
+    if(!coins.length)return null;
+    const streams=coins.map(c=>`${c.toLowerCase()}@miniTicker`).join('/');
+    const ws=new WebSocket(`wss://stream.binance.com:9443/stream?streams=${streams}`);
+    ws.onopen=()=>{if(primary){$('wsdot').classList.add('on');$('wsLbl').textContent='Canlı ·'+COINS.length+'c'}};
+    ws.onmessage=wsHandler;
+    ws.onclose=()=>{if(primary){$('wsdot').classList.remove('on');$('wsLbl').textContent='Yeniden bağlanıyor…'}setTimeout(connectWS,3500)};
+    ws.onerror=()=>ws.close();
     return ws;
   };
-  G.ws = make(COINS.slice(0, half), true);
-  G.ws2 = make(COINS.slice(half), false);
+  G.ws=make(COINS.slice(0,half),true);
+  G.ws2=make(COINS.slice(half),false);
 }
 
-// ════════════════════════════════════════
-// LIVE DOM UPDATE — no re-render, just mutations
-// ════════════════════════════════════════
-function liveUpdateCoin(coin, price, oldPrice) {
-  const up = !oldPrice || price >= oldPrice;
-  // Card prices
-  document.querySelectorAll(`[data-cp="${coin}"]`).forEach(el => {
-    const prev = el.textContent;
-    el.textContent = '$'+fmtP(price);
-    if(el.textContent !== prev) {
-      el.classList.remove('flash-up','flash-dn');
-      void el.offsetWidth;
-      el.classList.add(up?'flash-up':'flash-dn');
-    }
+// ═══════════════════════════════════
+// LIVE DOM UPDATE
+// ═══════════════════════════════════
+function liveUpdateCoin(coin,price,old){
+  const up=!old||price>=old;
+  document.querySelectorAll(`[data-cp="${coin}"]`).forEach(el=>{
+    const prev=el.textContent;
+    el.textContent='$'+fmtP(price);
+    if(el.textContent!==prev){el.classList.remove('up','dn');void el.offsetWidth;el.classList.add(up?'up':'dn')}
   });
-  // % change
-  const pct = G.prev[coin] ? ((price-G.prev[coin])/G.prev[coin]*100) : 0;
-  document.querySelectorAll(`[data-cc="${coin}"]`).forEach(el => {
-    el.textContent = (pct>=0?'+':'')+pct.toFixed(2)+'%';
-    el.className = 'cchg '+(pct>=0?'up':'dn');
+  const pct=G.prev[coin]?((price-G.prev[coin])/G.prev[coin]*100):0;
+  document.querySelectorAll(`[data-cc="${coin}"]`).forEach(el=>{
+    el.textContent=(pct>=0?'+':'')+pct.toFixed(2)+'%';
+    el.className='cchg '+(pct>=0?'up':'dn');
   });
-  // market list row
-  updateMktRow(coin, price, pct);
-  // ticker
-  updateTicker(coin, price, pct);
-  // live PNL on open position cards
-  document.querySelectorAll(`[data-pos-coin="${coin}"]`).forEach(el => {
-    const entry = +el.dataset.entry;
-    const dir = el.dataset.dir;
-    const lev = +el.dataset.lev;
-    const margin = +el.dataset.margin;
-    const pnlPct = dir==='LONG'?(price-entry)/entry:(entry-price)/entry;
-    const pnl = margin*lev*pnlPct;
-    el.textContent = (pnl>=0?'+':'')+'$'+pnl.toFixed(2);
-    el.className = 'poc-pnl '+(pnl>=0?'up':'dn');
+  // Live PNL on position cards
+  document.querySelectorAll(`[data-ppos="${coin}"]`).forEach(el=>{
+    const entry=+el.dataset.entry,dir=el.dataset.dir,lev=+el.dataset.lev,margin=+el.dataset.margin;
+    const pnlPct=dir==='LONG'?(price-entry)/entry:(entry-price)/entry;
+    const pnl=margin*lev*pnlPct;
+    el.textContent=(pnl>=0?'+':'')+'$'+pnl.toFixed(2)+' ('+(pnlPct*lev*100).toFixed(2)+'%)';
+    el.className='pos-pnl-big '+(pnl>=0?'up':'dn');
   });
+  updateMktListRow(coin,price,pct);
+}
+function updateMktListRow(coin,price,pct){
+  const mp=$(`mlp-${coin}`),mc=$(`mlc-${coin}`);
+  if(mp){mp.textContent='$'+fmtP(price);mp.style.color=pct>=0?'var(--G)':'var(--R)';setTimeout(()=>{if(mp)mp.style.color=''},600)}
+  if(mc){mc.textContent=(pct>=0?'+':'')+pct.toFixed(2)+'%';mc.className='cchg '+(pct>=0?'up':'dn')}
 }
 
-// ════════════════════════════════════════
+// ═══════════════════════════════════
 // INDICATORS
-// ════════════════════════════════════════
-function ema(data, p) {
-  const k=2/(p+1), out=[]; let v=data[0];
-  for(let i=0;i<data.length;i++){if(i<p-1){out.push(null);continue}v=(i===0)?data[0]:data[i]*k+v*(1-k);out.push(v)}
-  return out;
-}
-function rsiLast(data, p=14) {
-  if(data.length<p+1) return null;
-  let g=0,l=0; for(let i=1;i<=p;i++){const d=data[i]-data[i-1];d>0?g+=d:l-=d}
-  let ag=g/p, al=l/p;
-  for(let i=p+1;i<data.length;i++){const d=data[i]-data[i-1];ag=(ag*(p-1)+Math.max(d,0))/p;al=(al*(p-1)+Math.max(-d,0))/p}
-  return al===0?100:100-(100/(1+ag/al));
-}
-function rsiSeries(data, p=14) { const o=new Array(data.length).fill(null); for(let i=p;i<data.length;i++) o[i]=rsiLast(data.slice(0,i+1),p); return o; }
-function stochRSI(data, rp=14, sp=14) {
-  const rs=rsiSeries(data,rp).filter(v=>v!=null); if(rs.length<sp) return null;
-  const sl=rs.slice(-sp), mn=Math.min(...sl), mx=Math.max(...sl);
-  return mx===mn?50:(rs[rs.length-1]-mn)/(mx-mn)*100;
-}
-function bbLast(data, p=20) {
-  if(data.length<p) return null;
-  const sl=data.slice(-p), mean=sl.reduce((a,b)=>a+b,0)/p;
-  const std=Math.sqrt(sl.reduce((a,b)=>a+Math.pow(b-mean,2),0)/p);
-  const last=data[data.length-1];
-  return {upper:mean+2*std, mid:mean, lower:mean-2*std, pct:(last-(mean-2*std))/(4*std), squeeze:(mean+2*std-(mean-2*std))/mean<0.04};
-}
-function macdLast(data) {
-  const e12=ema(data,12), e26=ema(data,26);
-  const line=e12.map((v,i)=>(v!=null&&e26[i]!=null)?v-e26[i]:null);
-  const valid=line.filter(v=>v!=null); if(valid.length<9) return null;
-  const sig=ema(valid,9);
-  return {hist:valid[valid.length-1]-sig[sig.length-1], prevHist:valid.length>1?valid[valid.length-2]-ema(valid.slice(0,-1),9).at(-1):0};
-}
-function atr(cdl, p=14) {
-  if(cdl.length<p+1) return null;
-  let a=0; for(let i=1;i<=p;i++){const tr=Math.max(cdl[i].h-cdl[i].l,Math.abs(cdl[i].h-cdl[i-1].c),Math.abs(cdl[i].l-cdl[i-1].c));a+=tr}
-  a/=p; for(let i=p+1;i<cdl.length;i++){const tr=Math.max(cdl[i].h-cdl[i].l,Math.abs(cdl[i].h-cdl[i-1].c),Math.abs(cdl[i].l-cdl[i-1].c));a=(a*(p-1)+tr)/p}
-  return a;
-}
-function obvTrend(cdl, n=20) {
-  if(cdl.length<n*2) return null;
-  const s1=cdl.slice(-n*2,-n), s2=cdl.slice(-n);
-  let v1=0, v2=0;
-  for(let i=1;i<s1.length;i++) v1+=s1[i].c>s1[i-1].c?s1[i].v:s1[i].c<s1[i-1].c?-s1[i].v:0;
-  for(let i=1;i<s2.length;i++) v2+=s2[i].c>s2[i-1].c?s2[i].v:s2[i].c<s2[i-1].c?-s2[i].v:0;
-  return v2>v1*1.1?'bull':v2<v1*0.9?'bear':'neu';
-}
-function ichimoku(cdl) {
-  if(cdl.length<52) return null;
-  const hi=(n,i)=>Math.max(...cdl.slice(i-n,i).map(c=>c.h));
-  const lo=(n,i)=>Math.min(...cdl.slice(i-n,i).map(c=>c.l));
-  const N=cdl.length;
-  const t=(hi(9,N)+lo(9,N))/2, k=(hi(26,N)+lo(26,N))/2;
-  const sA=(t+k)/2, sB=(hi(52,N)+lo(52,N))/2;
-  const p=cdl[N-1].c;
-  return {tenkan:t, kijun:k, senkouA:sA, senkouB:sB, above:p>Math.max(sA,sB), below:p<Math.min(sA,sB), tkCross:t>k};
-}
-function rsidiv(cls, p=14, n=30) {
-  const prices=cls.slice(-n), rv=rsiSeries(cls,p).slice(-n).filter(v=>v!=null);
-  if(rv.length<10) return null;
-  const ph=Math.max(...prices), pl=Math.min(...prices), rh=Math.max(...rv), rl=Math.min(...rv);
-  const lp=prices[prices.length-1], lr=rv[rv.length-1];
-  if(lp>ph*0.99&&lr<rh*0.95) return 'bearish';
-  if(lp<pl*1.01&&lr>rl*1.05) return 'bullish';
-  return null;
-}
-function fibLevels(hs, ls, n=50) {
-  const h=Math.max(...hs.slice(-n)), l=Math.min(...ls.slice(-n)), r=h-l;
-  return {h,l,f236:h-r*0.236,f382:h-r*0.382,f500:h-r*0.5,f618:h-r*0.618,f786:h-r*0.786};
-}
-function srLevels(hs, ls, n=100) {
-  const pts=[...hs.slice(-n).map(p=>({p,t:'res'})),...ls.slice(-n).map(p=>({p,t:'sup'}))];
-  const cl=[]; pts.forEach(({p,t})=>{const c=cl.find(x=>x.t===t&&Math.abs(x.p-p)/p<0.003);c?c.cnt++:cl.push({p,t,cnt:1})});
-  return cl.filter(c=>c.cnt>=2).sort((a,b)=>b.cnt-a.cnt).slice(0,10);
-}
-function tfBias(coin, tf) {
-  const cdl=G.candles[coin]?.[tf]; if(!cdl||cdl.length<50) return 'neu';
-  const cls=cdl.map(c=>c.c);
-  const e20=ema(cls,20).at(-1), e50=ema(cls,50).at(-1), rsiV=rsiLast(cls), macdO=macdLast(cls);
-  let s=0;
-  if(e20&&e50){e20>e50?s++:s--} if(rsiV){rsiV>55?s++:rsiV<45?s--:null} if(macdO?.hist>0)s++;else if(macdO?.hist<0)s--;
-  return s>=2?'bull':s<=-2?'bear':'neu';
-}
-function volProfile(cdl, bins=20) {
-  if(cdl.length<10) return [];
-  const mn=Math.min(...cdl.map(c=>c.l)), mx=Math.max(...cdl.map(c=>c.h)), step=(mx-mn)/bins;
-  const pr=Array.from({length:bins},(_,i)=>({price:mn+i*step+step/2,vol:0,poc:false}));
-  cdl.forEach(c=>{const bi=Math.min(bins-1,Math.floor((c.c-mn)/step));if(bi>=0)pr[bi].vol+=c.v});
-  const mv=Math.max(...pr.map(p=>p.vol)); pr.forEach(p=>{if(p.vol===mv)p.poc=true});
-  return pr;
+// ═══════════════════════════════════
+function ema(d,p){const k=2/(p+1),o=[];let v=d[0];for(let i=0;i<d.length;i++){if(i<p-1){o.push(null);continue}v=i===0?d[0]:d[i]*k+v*(1-k);o.push(v)}return o}
+function rsiLast(d,p=14){if(d.length<p+1)return null;let g=0,l=0;for(let i=1;i<=p;i++){const x=d[i]-d[i-1];x>0?g+=x:l-=x}let ag=g/p,al=l/p;for(let i=p+1;i<d.length;i++){const x=d[i]-d[i-1];ag=(ag*(p-1)+Math.max(x,0))/p;al=(al*(p-1)+Math.max(-x,0))/p}return al===0?100:100-(100/(1+ag/al))}
+function rsiSeries(d,p=14){const o=new Array(d.length).fill(null);for(let i=p;i<d.length;i++)o[i]=rsiLast(d.slice(0,i+1),p);return o}
+function bbLast(d,p=20){if(d.length<p)return null;const sl=d.slice(-p),m=sl.reduce((a,b)=>a+b,0)/p,s=Math.sqrt(sl.reduce((a,b)=>a+Math.pow(b-m,2),0)/p),l=d[d.length-1];return{upper:m+2*s,mid:m,lower:m-2*s,pct:(l-(m-2*s))/(4*s),sq:(m+2*s-(m-2*s))/m<0.04}}
+function macdLast(d){const e12=ema(d,12),e26=ema(d,26);const ln=e12.map((v,i)=>(v!=null&&e26[i]!=null)?v-e26[i]:null);const vl=ln.filter(v=>v!=null);if(vl.length<9)return null;const sg=ema(vl,9);return{hist:vl.at(-1)-sg.at(-1),prevHist:vl.length>1?vl.at(-2)-ema(vl.slice(0,-1),9).at(-1):0}}
+function atr(c,p=14){if(c.length<p+1)return null;let a=0;for(let i=1;i<=p;i++){const tr=Math.max(c[i].h-c[i].l,Math.abs(c[i].h-c[i-1].c),Math.abs(c[i].l-c[i-1].c));a+=tr}a/=p;for(let i=p+1;i<c.length;i++){const tr=Math.max(c[i].h-c[i].l,Math.abs(c[i].h-c[i-1].c),Math.abs(c[i].l-c[i-1].c));a=(a*(p-1)+tr)/p}return a}
+function obvTrend(c,n=20){if(c.length<n*2)return null;const s1=c.slice(-n*2,-n),s2=c.slice(-n);let v1=0,v2=0;for(let i=1;i<s1.length;i++)v1+=s1[i].c>s1[i-1].c?s1[i].v:s1[i].c<s1[i-1].c?-s1[i].v:0;for(let i=1;i<s2.length;i++)v2+=s2[i].c>s2[i-1].c?s2[i].v:s2[i].c<s2[i-1].c?-s2[i].v:0;return v2>v1*1.1?'bull':v2<v1*0.9?'bear':'neu'}
+function ichimoku(c){if(c.length<52)return null;const hi=(n,i)=>Math.max(...c.slice(i-n,i).map(x=>x.h)),lo=(n,i)=>Math.min(...c.slice(i-n,i).map(x=>x.l)),N=c.length;const t=(hi(9,N)+lo(9,N))/2,k=(hi(26,N)+lo(26,N))/2,sA=(t+k)/2,sB=(hi(52,N)+lo(52,N))/2,p=c[N-1].c;return{tenkan:t,kijun:k,senkouA:sA,senkouB:sB,above:p>Math.max(sA,sB),below:p<Math.min(sA,sB),tkCross:t>k}}
+function rsidiv(cls,p=14,n=30){const pr=cls.slice(-n),rv=rsiSeries(cls,p).slice(-n).filter(v=>v!=null);if(rv.length<10)return null;const ph=Math.max(...pr),pl=Math.min(...pr),rh=Math.max(...rv),rl=Math.min(...rv),lp=pr[pr.length-1],lr=rv[rv.length-1];if(lp>ph*0.99&&lr<rh*0.95)return'bearish';if(lp<pl*1.01&&lr>rl*1.05)return'bullish';return null}
+function fibLevels(hs,ls,n=50){const h=Math.max(...hs.slice(-n)),l=Math.min(...ls.slice(-n)),r=h-l;return{h,l,f236:h-r*0.236,f382:h-r*0.382,f500:h-r*0.5,f618:h-r*0.618,f786:h-r*0.786}}
+function srLevels(hs,ls,n=100){const pts=[...hs.slice(-n).map(p=>({p,t:'res'})),...ls.slice(-n).map(p=>({p,t:'sup'}))];const cl=[];pts.forEach(({p,t})=>{const c=cl.find(x=>x.t===t&&Math.abs(x.p-p)/p<0.003);c?c.cnt++:cl.push({p,t,cnt:1})});return cl.filter(c=>c.cnt>=2).sort((a,b)=>b.cnt-a.cnt).slice(0,10)}
+function tfBias(coin,tf){const c=G.candles[coin]?.[tf];if(!c||c.length<50)return'neu';const cls=c.map(x=>x.c),e20=ema(cls,20).at(-1),e50=ema(cls,50).at(-1),r=rsiLast(cls),m=macdLast(cls);let s=0;if(e20&&e50){e20>e50?s++:s--}if(r){r>55?s++:r<45?s--:null}if(m?.hist>0)s++;else if(m?.hist<0)s--;return s>=2?'bull':s<=-2?'bear':'neu'}
+function volProfile(c,bins=20){if(c.length<10)return[];const mn=Math.min(...c.map(x=>x.l)),mx=Math.max(...c.map(x=>x.h)),step=(mx-mn)/bins;const pr=Array.from({length:bins},(_,i)=>({price:mn+i*step+step/2,vol:0,poc:false}));c.forEach(x=>{const bi=Math.min(bins-1,Math.floor((x.c-mn)/step));if(bi>=0)pr[bi].vol+=x.v});const mv=Math.max(...pr.map(p=>p.vol));pr.forEach(p=>{if(p.vol===mv)p.poc=true});return pr}
+
+// ═══════════════════════════════════
+// SPIKE DETECTION
+// ═══════════════════════════════════
+function detectSpike(coin){
+  const c=G.candles[coin]?.['5m']||G.candles[coin]?.['3m'];if(!c||c.length<10)return null;
+  const last=c[c.length-1],prev5=c.slice(-6,-1);
+  const avgVol=prev5.reduce((s,x)=>s+x.v,0)/prev5.length,avgRange=prev5.reduce((s,x)=>s+x.h-x.l,0)/prev5.length;
+  const volSpike=last.v>avgVol*2.5,bigCandle=(last.h-last.l)>avgRange*1.8;
+  if(!volSpike&&!bigCandle)return null;
+  const wickDn=(Math.min(last.o,last.c)-last.l)/(last.h-last.l+0.0001)>0.5;
+  const wickUp=(last.h-Math.max(last.o,last.c))/(last.h-last.l+0.0001)>0.5;
+  let dir='LONG',conf=60;
+  if(wickDn||last.c>last.o)dir='LONG';else dir='SHORT';
+  if(volSpike)conf+=15;if(bigCandle)conf+=10;if(wickDn||wickUp)conf+=10;
+  return{coin,dir,conf:Math.min(95,conf),time:Date.now()};
 }
 
-// ════════════════════════════════════════
-// SPIKE DETECTION — 3m candles
-// ════════════════════════════════════════
-function detectSpike(coin) {
-  const cdl = G.candles[coin]?.['3m'] || G.candles[coin]?.['5m'];
-  if(!cdl || cdl.length < 10) return null;
-  const last = cdl[cdl.length-1];
-  const prev5 = cdl.slice(-6,-1);
-  const avgVol = prev5.reduce((s,c)=>s+c.v,0)/prev5.length;
-  const avgRange = prev5.reduce((s,c)=>s+c.h-c.l,0)/prev5.length;
-  // Spike conditions
-  const volSpike = last.v > avgVol * 2.5;
-  const wickUp = (last.h-Math.max(last.o,last.c))/(last.h-last.l+0.0001) > 0.5;
-  const wickDn = (Math.min(last.o,last.c)-last.l)/(last.h-last.l+0.0001) > 0.5;
-  const bigCandle = (last.h-last.l) > avgRange * 1.8;
-  if(!volSpike && !bigCandle) return null;
-  let dir = 'LONG', conf = 60;
-  if(wickDn || last.c > last.o) { dir='LONG'; conf+=10; }
-  if(wickUp || last.c < last.o) { dir='SHORT'; conf+=10; }
-  if(volSpike) conf+=15;
-  if(bigCandle) conf+=10;
-  return { coin, dir, conf:Math.min(95,conf), time:Date.now() };
-}
-
-// ════════════════════════════════════════
+// ═══════════════════════════════════
 // SIGNAL ENGINE
-// ════════════════════════════════════════
-function calcSignal(coin) {
-  const cdl = G.candles[coin]?.['15m'];
-  if(!cdl || cdl.length < 60) return null;
-  const cls=cdl.map(c=>c.c), hs=cdl.map(c=>c.h), ls=cdl.map(c=>c.l);
-  const price = G.price[coin] || cls[cls.length-1];
-  const rsiV=rsiLast(cls), stochV=stochRSI(cls);
-  const e20a=ema(cls,20), e50a=ema(cls,50), e200a=ema(cls,200);
-  const e20=e20a.at(-1), e50=e50a.at(-1), e200=e200a.at(-1);
-  const e20p=e20a.at(-2), e50p=e50a.at(-2);
-  const macdO=macdLast(cls), bbO=bbLast(cls), atrV=atr(cdl);
-  const ichO=ichimoku(cdl), obvT=obvTrend(cdl), divS=rsidiv(cls);
-  const fib=fibLevels(hs,ls), srs=srLevels(hs,ls);
-  const b3m=tfBias(coin,'3m'), b1h=tfBias(coin,'1h'), b4h=tfBias(coin,'4h');
-  let score=0, reasons=[];
+// ═══════════════════════════════════
+function calcSignal(coin){
+  const c15=G.candles[coin]?.['15m'];if(!c15||c15.length<60)return null;
+  const cls=c15.map(c=>c.c),hs=c15.map(c=>c.h),ls=c15.map(c=>c.l);
+  const price=G.price[coin]||cls.at(-1);
+  const rsiV=rsiLast(cls);
+  const e20a=ema(cls,20),e50a=ema(cls,50),e200a=ema(cls,200);
+  const e20=e20a.at(-1),e50=e50a.at(-1),e200=e200a.at(-1),e20p=e20a.at(-2),e50p=e50a.at(-2);
+  const macdO=macdLast(cls),bbO=bbLast(cls),atrV=atr(c15);
+  const ichO=ichimoku(c15),obvT=obvTrend(c15),divS=rsidiv(cls);
+  const fib=fibLevels(hs,ls),srs=srLevels(hs,ls);
+  const b5m=tfBias(coin,'5m'),b15=tfBias(coin,'15m'),b1h=tfBias(coin,'1h'),b4h=tfBias(coin,'4h');
+  let score=0,reasons=[];
 
   // Multi-TF
-  const bulls=[b3m,tfBias(coin,'15m'),b1h,b4h].filter(b=>b==='bull').length;
-  const bears=[b3m,tfBias(coin,'15m'),b1h,b4h].filter(b=>b==='bear').length;
-  if(bulls>=3){score+=3;reasons.push('Multi-TF YUKARI ('+bulls+'/4)')}
-  else if(bulls>=2) score+=1;
-  if(bears>=3){score-=3;reasons.push('Multi-TF AŞAĞI ('+bears+'/4)')}
-  else if(bears>=2) score-=1;
-  if(b4h==='bull') score+=1; else if(b4h==='bear') score-=1;
-
+  const bulls=[b5m,b15,b1h,b4h].filter(b=>b==='bull').length;
+  const bears=[b5m,b15,b1h,b4h].filter(b=>b==='bear').length;
+  if(bulls>=3){score+=3;reasons.push(`Tüm TF hizalı ↑ (${bulls}/4)`)}else if(bulls>=2)score+=1;
+  if(bears>=3){score-=3;reasons.push(`Tüm TF hizalı ↓ (${bears}/4)`)}else if(bears>=2)score-=1;
+  if(b4h==='bull')score+=1;else if(b4h==='bear')score-=1;
   // RSI
   if(rsiV!=null){
-    if(rsiV<25){score+=3;reasons.push('RSI aşırı satım ('+rsiV.toFixed(0)+')')}
-    else if(rsiV<35){score+=2;reasons.push('RSI düşük ('+rsiV.toFixed(0)+')')}
-    else if(rsiV<45) score+=1;
-    else if(rsiV>75){score-=3;reasons.push('RSI aşırı alım ('+rsiV.toFixed(0)+')')}
-    else if(rsiV>65){score-=2;reasons.push('RSI yüksek ('+rsiV.toFixed(0)+')')}
-    else if(rsiV>55) score-=1;
+    if(rsiV<25){score+=3;reasons.push(`RSI aşırı satım (${rsiV.toFixed(0)})`)}
+    else if(rsiV<35){score+=2;reasons.push(`RSI düşük (${rsiV.toFixed(0)})`)}
+    else if(rsiV<45)score+=1;
+    else if(rsiV>75){score-=3;reasons.push(`RSI aşırı alım (${rsiV.toFixed(0)})`)}
+    else if(rsiV>65){score-=2;reasons.push(`RSI yüksek (${rsiV.toFixed(0)})`)}
+    else if(rsiV>55)score-=1;
   }
-  // StochRSI
-  if(stochV!=null){if(stochV<20){score+=1;reasons.push('StochRSI dip')}else if(stochV>80){score-=1;reasons.push('StochRSI zirve')}}
   // EMA
   if(e20&&e50&&e20p&&e50p){
     if(e20>e50&&e20p<=e50p){score+=3;reasons.push('🔥 Golden Cross EMA20/50')}
     else if(e20<e50&&e20p>=e50p){score-=3;reasons.push('⚠️ Death Cross EMA20/50')}
-    else if(e20>e50) score+=1; else score-=1;
+    else if(e20>e50)score+=1;else score-=1;
   }
   if(e200){price>e200?(score+=1,reasons.push('EMA200 üstünde')):(score-=1,reasons.push('EMA200 altında'))}
   // MACD
@@ -917,397 +780,324 @@ function calcSignal(coin) {
     else if(bbO.pct<0.15){score+=1;reasons.push('BB alt banda yakın')}
     else if(bbO.pct>0.95){score-=2;reasons.push('BB üst bant kırıldı')}
     else if(bbO.pct>0.85){score-=1;reasons.push('BB üst banda yakın')}
-    if(bbO.squeeze) reasons.push('BB sıkışması → büyük hamle yakın');
+    if(bbO.sq)reasons.push('BB sıkışması → büyük hamle yakın');
   }
   // Ichimoku
   if(ichO){
-    if(ichO.above&&ichO.tkCross){score+=2;reasons.push('Ichimoku: bulut üstü+TK')}
-    else if(ichO.above) score+=1;
-    if(ichO.below&&!ichO.tkCross){score-=2;reasons.push('Ichimoku: bulut altı')}
-    else if(ichO.below) score-=1;
+    if(ichO.above&&ichO.tkCross){score+=2;reasons.push('Ichimoku bulut üstü+TK')}
+    else if(ichO.above)score+=1;
+    if(ichO.below&&!ichO.tkCross){score-=2;reasons.push('Ichimoku bulut altı')}
+    else if(ichO.below)score-=1;
   }
-  // OBV
-  if(obvT==='bull'){score+=1;reasons.push('OBV yükseliş')}else if(obvT==='bear'){score-=1;reasons.push('OBV düşüş')}
-  // RSI Div
+  // OBV, Div, Fib, S/R
+  if(obvT==='bull'){score+=1;reasons.push('OBV ↑')}else if(obvT==='bear'){score-=1;reasons.push('OBV ↓')}
   if(divS==='bullish'){score+=2;reasons.push('🔔 Bullish Diverjans')}
   if(divS==='bearish'){score-=2;reasons.push('🔔 Bearish Diverjans')}
-  // Fib
   if(fib){
     if(Math.abs(price-fib.f618)/price<0.007){score+=1;reasons.push('Fib 0.618 desteğinde')}
-    else if(Math.abs(price-fib.f500)/price<0.005) score+=0.5;
-    if(Math.abs(price-fib.f382)/price<0.005) score-=0.5;
+    else if(Math.abs(price-fib.f500)/price<0.005)score+=0.5;
   }
-  // S/R
-  srs.forEach(sr=>{if(Math.abs(price-sr.p)/price<0.008){sr.t==='sup'?(score+=1,reasons.push('Destek: $'+fmtP(sr.p))):(score-=0.5)}});
+  srs.forEach(sr=>{if(Math.abs(price-sr.p)/price<0.008){sr.t==='sup'?(score+=1,reasons.push(`Destek $${fmtP(sr.p)}`)):(score-=0.5)}});
   // Market context
-  if(G.mkt.btcTrend==='BEAR'&&coin!=='BTCUSDT') score*=0.8;
-  if(G.mkt.funding>0.001) score-=0.5;
-  if(G.mkt.funding<-0.001) score+=0.5;
+  if(G.mkt.btcTrend==='BEAR'&&coin!=='BTCUSDT')score*=0.8;
+  if(G.mkt.funding>0.001)score-=0.5;
+  if(G.mkt.funding<-0.001)score+=0.5;
 
-  const s = Math.round(score);
-  const conf = Math.min(98, Math.max(5, Math.abs(s)/7*100));
-  let dir = 'BEKLE';
-  if(conf>=55&&s>=3) dir='LONG';
-  if(conf>=55&&s<=-3) dir='SHORT';
+  const s=Math.round(score);
+  const conf=Math.min(98,Math.max(5,Math.abs(s)/7*100));
+  let dir='BEKLE';
+  if(conf>=55&&s>=3)dir='LONG';
+  if(conf>=55&&s<=-3)dir='SHORT';
 
-  // Leverage & margin (confidence-based)
+  // Leverage
   const abs=Math.abs(s);
-  let lev, margin, riskLabel;
-  if(abs>=8){lev=40;margin=250;riskLabel='MAKSİMUM'}
-  else if(abs>=6){lev=25;margin=200;riskLabel='GÜÇLÜ'}
-  else if(abs>=4){lev=15;margin=150;riskLabel='ORTA'}
-  else if(abs>=3){lev=8;margin=100;riskLabel='HAFİF'}
-  else{lev=3;margin=50;riskLabel='ÇOK DÜŞÜK'}
+  let lev,riskLabel;
+  if(abs>=8){lev=40;riskLabel='MAKSİMUM'}
+  else if(abs>=6){lev=25;riskLabel='GÜÇLÜ'}
+  else if(abs>=4){lev=15;riskLabel='ORTA'}
+  else if(abs>=3){lev=8;riskLabel='HAFİF'}
+  else{lev=3;riskLabel='ÇOK DÜŞÜK'}
   // Confluence bonus
   const emaOk=(dir==='LONG'&&e20&&e50&&e20>e50)||(dir==='SHORT'&&e20&&e50&&e20<e50);
   const macdOk=(dir==='LONG'&&macdO?.hist>0)||(dir==='SHORT'&&macdO?.hist<0);
-  const rsiOk=(dir==='LONG'&&rsiV<45)||(dir==='SHORT'&&rsiV>55);
+  const rsiOk=(dir==='LONG'&&rsiV!=null&&rsiV<45)||(dir==='SHORT'&&rsiV!=null&&rsiV>55);
   const ichOk=(dir==='LONG'&&ichO?.above)||(dir==='SHORT'&&ichO?.below);
-  const confCount=[emaOk,macdOk,rsiOk,ichOk].filter(Boolean).length;
-  if(confCount>=3&&abs>=4) { lev=Math.min(50,lev+15); riskLabel='PERFECT'; }
-  // Safety checks
-  if(rsiV!=null&&(rsiV>75||rsiV<25)) lev=Math.max(5,lev-5);
-  if(G.mkt.btcTrend==='BEAR'&&dir==='LONG') lev=Math.max(3,lev-5);
+  if([emaOk,macdOk,rsiOk,ichOk].filter(Boolean).length>=3&&abs>=4){lev=Math.min(50,lev+15);riskLabel='PERFECT'}
+  if(rsiV!=null&&(rsiV>75||rsiV<25))lev=Math.max(5,lev-5);
+  if(G.mkt.btcTrend==='BEAR'&&dir==='LONG')lev=Math.max(3,lev-5);
+
+  // Margin based on balance
+  const margin=Math.max(5,Math.min(G.balance*0.12,dir==='BEKLE'?20:lev>=25?200:lev>=15?150:100));
   const posSize=margin*lev;
   const liqPct=1/lev*0.9;
-  // TP levels for 30-min trade
-  const tp1Pct=0.015, tp2Pct=0.025, tp3Pct=0.04, slPct=0.010;
+  const tp1Pct=0.015,tp2Pct=0.025,tp3Pct=0.04,slPct=0.010;
   const tp1=dir==='LONG'?price*(1+tp1Pct):price*(1-tp1Pct);
   const tp2=dir==='LONG'?price*(1+tp2Pct):price*(1-tp2Pct);
   const tp3=dir==='LONG'?price*(1+tp3Pct):price*(1-tp3Pct);
   const sl=dir==='LONG'?price*(1-slPct):price*(1+slPct);
   const liqPrice=dir==='LONG'?price*(1-liqPct):price*(1+liqPct);
   const rr=(Math.abs(tp2-price)/Math.abs(sl-price)).toFixed(1);
-  // Exit time estimate (ATR-based, targeting ~30min)
-  let exitLabel='15–45 dk';
-  if(atrV){
-    const recent=cdl.slice(-20), avgMove=recent.reduce((s,c)=>s+Math.abs(c.c-c.o),0)/(recent.length||1);
-    const cands=Math.max(1,Math.round(price*tp2Pct/(avgMove||price*0.01)));
-    const minH=Math.max(0.1,cands*0.25*0.6), maxH=minH*2.2;
-    exitLabel=maxH<0.5?`${Math.round(minH*60)}–${Math.round(maxH*60)} dk`:maxH<6?`${minH.toFixed(1)}–${maxH.toFixed(1)} saat`:`${(minH/24).toFixed(1)}–${(maxH/24).toFixed(1)} gün`;
-  }
-  // Safety score
-  const safety = calcSafetyScore(dir, rsiV, e20, e50, macdO, bbO, rr, lev, abs);
 
-  return {
-    coin, dir, score:s, conf, price, entry:price,
-    rsiV, stochV, e20, e50, e200, macdHist:macdO?.hist??null,
-    bbPct:bbO?.pct??null, bbSqueeze:bbO?.squeeze??false,
-    ichO, obvT, divS, fib, srs, b3m, b1h, b4h, atrV, exitLabel,
+  // Entry zone (best entry range based on nearest support or current)
+  const nearSup=srs.filter(s=>s.t==='sup'&&s.p<price).sort((a,b)=>b.p-a.p)[0];
+  const entryIdeal=nearSup?nearSup.p:price;
+  const entryRange=atrV?`$${fmtP(Math.max(entryIdeal,price-atrV*0.5))} – $${fmtP(price)}`:null;
+
+  // Exit time
+  let exitLabel='15–45 dk';
+  if(atrV){const rc=c15.slice(-20),avgM=rc.reduce((s,c)=>s+Math.abs(c.c-c.o),0)/(rc.length||1);const cands=Math.max(1,Math.round(price*tp2Pct/(avgM||price*0.01)));const mH=Math.max(0.1,cands*0.25*0.6),xH=mH*2.2;exitLabel=xH<0.5?`${Math.round(mH*60)}–${Math.round(xH*60)} dk`:xH<6?`${mH.toFixed(1)}–${xH.toFixed(1)} saat`:`${(mH/24).toFixed(1)}–${(xH/24).toFixed(1)} gün`}
+
+  // Safety score
+  const safety=calcSafety(dir,rsiV,e20,e50,macdO,bbO,rr,lev,abs);
+
+  return{coin,dir,score:s,conf,price,entry:price,entryRange,
+    rsiV,e20,e50,e200,macdHist:macdO?.hist??null,
+    bbPct:bbO?.pct??null,bbSq:bbO?.sq??false,
+    ichO,obvT,divS,fib,srs,b5m,b15,b1h,b4h,atrV,exitLabel,
     reasons:reasons.slice(0,5),
-    lev, margin, posSize, riskLabel, tp1, tp2, tp3, sl, liqPrice, rr,
-    safety, ts:Date.now()
-  };
+    lev,margin:Math.round(margin),posSize:Math.round(posSize),riskLabel,
+    tp1,tp2,tp3,sl,liqPrice,rr,safety,ts:Date.now()};
 }
 
-function calcSafetyScore(dir, rsiV, e20, e50, macdO, bbO, rr, lev, abs) {
+function calcSafety(dir,rsiV,e20,e50,macdO,bbO,rr,lev,abs){
   let pts=50;
-  if(abs>=6) pts+=25; else if(abs>=4) pts+=15; else if(abs>=3) pts+=8; else pts-=15;
-  if(rsiV!=null){if((dir==='LONG'&&rsiV<35)||(dir==='SHORT'&&rsiV>65)){pts+=15}else if((dir==='LONG'&&rsiV>65)||(dir==='SHORT'&&rsiV<35)){pts-=20}}
+  if(abs>=6)pts+=25;else if(abs>=4)pts+=15;else if(abs>=3)pts+=8;else pts-=15;
+  if(rsiV!=null){if((dir==='LONG'&&rsiV<35)||(dir==='SHORT'&&rsiV>65))pts+=15;else if((dir==='LONG'&&rsiV>65)||(dir==='SHORT'&&rsiV<35))pts-=20}
   if(e20&&e50){((dir==='LONG'&&e20>e50)||(dir==='SHORT'&&e20<e50))?pts+=12:pts-=15}
   if(macdO){((dir==='LONG'&&macdO.hist>0)||(dir==='SHORT'&&macdO.hist<0))?pts+=10:pts-=12}
   if(bbO){((dir==='LONG'&&bbO.pct<0.25)||(dir==='SHORT'&&bbO.pct>0.75))?pts+=10:pts-=8}
-  const rrN=parseFloat(rr); if(rrN>=2.5) pts+=12; else if(rrN>=2) pts+=8; else pts-=8;
-  if(lev<=5) pts+=8; else if(lev>=20) pts-=10;
+  const rrN=parseFloat(rr);if(rrN>=2.5)pts+=12;else if(rrN>=2)pts+=8;else pts-=8;
+  if(lev<=5)pts+=8;else if(lev>=20)pts-=10;
   pts=Math.max(0,Math.min(100,pts));
   const level=pts>=80?'LOW':pts>=65?'MED':pts>=45?'HIGH':'EXTREME';
-  const exit=pts>=80?240:pts>=65?90:pts>=45?30:15;
-  return {pts, level, exitMin:exit};
+  const exitMin=pts>=80?240:pts>=65?90:pts>=45?30:15;
+  return{pts,level,exitMin};
 }
 
-// ════════════════════════════════════════
-// SIGNAL ACCURACY TRACKING
-// ════════════════════════════════════════
-function recordSignal(sig) {
-  if(sig.dir==='BEKLE') return;
-  G.sigHistory.push({
-    coin:sig.coin, dir:sig.dir, entry:sig.price,
-    tp:sig.tp2, sl:sig.sl, result:'pending',
-    openTime:Date.now(), conf:sig.conf
-  });
-  if(G.sigHistory.length > 500) G.sigHistory.shift();
-}
-function trackSignalResult(coin, price) {
-  G.sigHistory.filter(h=>h.coin===coin&&h.result==='pending').forEach(h=>{
-    if(h.dir==='LONG'){
-      if(price>=h.tp){h.result='TP';h.closeTime=Date.now()}
-      else if(price<=h.sl){h.result='SL';h.closeTime=Date.now()}
-    } else {
-      if(price<=h.tp){h.result='TP';h.closeTime=Date.now()}
-      else if(price>=h.sl){h.result='SL';h.closeTime=Date.now()}
-    }
-  });
-}
-function getAccuracy() {
-  const closed=G.sigHistory.filter(h=>h.result!=='pending');
-  const tp=closed.filter(h=>h.result==='TP').length;
-  const sl=closed.filter(h=>h.result==='SL').length;
-  const total=tp+sl;
-  return {tp, sl, total, pct:total>0?Math.round(tp/total*100):null};
-}
-function updateAccuracyUI() {
-  const acc=getAccuracy();
-  const pctStr=acc.pct!=null?acc.pct+'%':'—';
-  $('acc-pct').textContent=pctStr;
-  $('acc-fill').style.width=(acc.pct||0)+'%';
-  $('acc-sub').textContent=acc.total>0?`TP:${acc.tp} SL:${acc.sl} / ${acc.total} sinyal`:'Sinyal bekleniyor';
-  $('t-acc').textContent=pctStr;
-  $('sb-acc').textContent=pctStr;
-  $('sb-tp').textContent=acc.tp;
-  $('sb-sl').textContent=acc.sl;
-  $('sb-total').textContent=acc.total;
-  $('footer-acc').textContent=`Başarı: ${pctStr} (${acc.total} sinyal takibi)`;
-}
-
-// ════════════════════════════════════════
-// MARKET CONTEXT
-// ════════════════════════════════════════
-function updateMktCtx() {
+// ═══════════════════════════════════
+// MARKET CONTEXT — direction band
+// ═══════════════════════════════════
+function updateMktCtx(){
   const btcCdl=G.candles['BTCUSDT']?.['1h']||[];
   if(btcCdl.length>=50){const cls=btcCdl.map(c=>c.c);const e20=ema(cls,20).at(-1),e50=ema(cls,50).at(-1);G.mkt.btcTrend=e20>e50?'BULL':'BEAR'}
   const fr=G.mkt.funding;
-  G.mkt.frLabel=fr>0.002?'Yüksek +':fr>0?`+${(fr*100).toFixed(3)}%`:fr<-0.001?'Negatif -':`${(fr*100).toFixed(3)}%`;
   const longs=COINS.filter(c=>G.sig[c]?.dir==='LONG').length;
   const shorts=COINS.filter(c=>G.sig[c]?.dir==='SHORT').length;
-  G.mkt.mood=longs>shorts+2?'BOĞA':shorts>longs+2?'AYI':'NÖTR';
-  const bt=$('ctx-bt'); if(bt){bt.textContent=G.mkt.btcTrend;bt.className='ctx-v '+(G.mkt.btcTrend==='BULL'?'up':G.mkt.btcTrend==='BEAR'?'dn':'neu')}
-  const cf=$('ctx-fr'); if(cf){cf.textContent=G.mkt.frLabel;cf.className='ctx-v '+(fr>0.001?'dn':fr<-0.001?'up':'neu')}
-  const mo=$('ctx-mo'); if(mo){mo.textContent=G.mkt.mood;mo.className='ctx-v '+(G.mkt.mood==='BOĞA'?'up':G.mkt.mood==='AYI'?'dn':'warn')}
+  G.mkt.mood=longs>shorts+3?'BOĞA':shorts>longs+3?'AYI':'NÖTR';
+
+  // Build direction chips
+  const chips=[];
+  chips.push({label:`BTC ${G.mkt.btcTrend}`,cls:G.mkt.btcTrend==='BULL'?'bull':G.mkt.btcTrend==='BEAR'?'bear':'neu'});
+  chips.push({label:`Piyasa ${G.mkt.mood}`,cls:G.mkt.mood==='BOĞA'?'bull':G.mkt.mood==='AYI'?'bear':'neu'});
+  chips.push({label:`Funding ${fr>0.001?'↑ Yüksek':fr<-0.001?'↓ Negatif':'Nötr'}`,cls:fr>0.001?'bear':fr<-0.001?'bull':'neu'});
+  if(G.mkt.fearGreed&&G.mkt.fearGreed!=='—') chips.push({label:`F&G: ${G.mkt.fearGreed.split(' ')[0]}`,cls:+G.mkt.fearGreed.split(' ')[0]>60?'bear':+G.mkt.fearGreed.split(' ')[0]<40?'bull':'neu'});
+  chips.push({label:`Long: ${longs}`,cls:'bull'});
+  chips.push({label:`Short: ${shorts}`,cls:'bear'});
+  $('mdirChips').innerHTML=chips.map(c=>`<span class="mdc ${c.cls}">${c.label}</span>`).join('');
 }
 
-// ════════════════════════════════════════
-// RENDER
-// ════════════════════════════════════════
-function renderAll(force=false) {
+// ═══════════════════════════════════
+// SIGNAL ACCURACY TRACKING
+// ═══════════════════════════════════
+function recordSignal(sig){
+  if(sig.dir==='BEKLE')return;
+  G.sigHistory.push({coin:sig.coin,dir:sig.dir,entry:sig.price,tp:sig.tp2,sl:sig.sl,result:'pending',conf:sig.conf,openTime:Date.now(),simMargin:sig.margin,simLev:sig.lev});
+  if(G.sigHistory.length>300)G.sigHistory.shift();
+  saveToLS();
+}
+function trackSigResult(coin,price){
+  G.sigHistory.filter(h=>h.coin===coin&&h.result==='pending').forEach(h=>{
+    if(h.dir==='LONG'){if(price>=h.tp){h.result='TP';h.closeTime=Date.now()}else if(price<=h.sl){h.result='SL';h.closeTime=Date.now()}}
+    else{if(price<=h.tp){h.result='TP';h.closeTime=Date.now()}else if(price>=h.sl){h.result='SL';h.closeTime=Date.now()}}
+  });
+}
+function getAccuracy(){
+  const closed=G.sigHistory.filter(h=>h.result!=='pending');
+  const tp=closed.filter(h=>h.result==='TP').length,sl=closed.filter(h=>h.result==='SL').length,total=tp+sl;
+  return{tp,sl,total,pct:total>0?Math.round(tp/total*100):null};
+}
+function clearAllSignalHistory(){if(!confirm('Tüm sinyal kaydı silinsin mi?'))return;G.sigHistory=[];saveToLS();renderAccPage();toast('Sinyal kaydı temizlendi','tW')}
+
+// ═══════════════════════════════════
+// RENDER — SIGNALS
+// ═══════════════════════════════════
+function renderAll(force=false){
   COINS.forEach(coin=>{
-    const prev=G.sig[coin];
-    const sig=calcSignal(coin);
-    if(!sig) return;
+    const prev=G.sig[coin],sig=calcSignal(coin);if(!sig)return;
     G.sig[coin]=sig;
     if(!prev||prev.dir!==sig.dir){
       G.sigAge[coin]=Date.now();
       if(sig.dir!=='BEKLE'&&prev&&!force){
         recordSignal(sig);
         const s=sig.safety;
-        if(s.pts>=85){playSound('perfect');toast(`🏆 PERFECT: ${SYM(coin)} ${sig.dir} ${sig.lev}x | Güven ${sig.conf.toFixed(0)}%`,'tL')}
-        else if(s.pts>=65){playSound('signal');toast(`⚡ ${SYM(coin)} ${sig.dir} ${sig.lev}x | ${sig.conf.toFixed(0)}%`,'tN')}
+        if(s.pts>=85){playSound('perfect');toast(`🏆 ${SYM(coin)} ${sig.dir} ${sig.lev}x — Güven ${sig.conf.toFixed(0)}%`,'tL');addNotif(`🏆 Perfect Sinyal: ${SYM(coin)}`,`${sig.dir} ${sig.lev}x · Güven ${sig.conf.toFixed(0)}% · Giriş $${fmtP(sig.price)}`,'signal')}
+        else if(s.pts>=65){playSound('signal');toast(`⚡ ${SYM(coin)} ${sig.dir} ${sig.lev}x`,'tN')}
       }
     }
-    // Spike detection
-    const spike=detectSpike(coin);
-    if(spike) { G.spikes[coin]=spike; }
-    else if(G.spikes[coin]&&Date.now()-G.spikes[coin].time>5*60*1000) { delete G.spikes[coin]; }
+    // Spike
+    const sp=detectSpike(coin);
+    if(sp){if(!G.spikes[coin]){G.spikes[coin]=sp;addNotif(`⚡ Spike: ${SYM(coin)}`,`Yön: ${sp.dir} · Güven: ${sp.conf}%`,'spike');playSound('spike');toast(`⚡ SPIKE: ${SYM(coin)} ${sp.dir}`,'tP')}}
+    else if(G.spikes[coin]&&Date.now()-G.spikes[coin].time>5*60*1000)delete G.spikes[coin];
   });
   updateMktCtx();
-  updateAccuracyUI();
+  const acc=getAccuracy();
+  $('t-acc').textContent=acc.pct!=null?acc.pct+'%':'—';
 
-  // Filter
   let filtered=COINS.map(c=>G.sig[c]).filter(s=>s);
-  if(G.filter==='highvol') filtered=filtered.filter(s=>HIGH_VOL_COINS.includes(s.coin));
-  else if(G.filter==='lowvol') filtered=filtered.filter(s=>{const t=G.ticker24[s.coin];return t&&t.vol<500000000&&t.chg<5});
-  else if(G.filter==='hot') filtered=filtered.filter(s=>s.safety.pts>=85);
-  else if(G.filter==='spike') filtered=filtered.filter(s=>G.spikes[s.coin]);
+  if(G.filter==='hv')filtered=filtered.filter(s=>HV.includes(s.coin));
+  else if(G.filter==='hot')filtered=filtered.filter(s=>s.safety.pts>=85);
+  else if(G.filter==='spike')filtered=filtered.filter(s=>G.spikes[s.coin]);
+  else if(G.filter==='low')filtered=filtered.filter(s=>s.safety.level==='LOW');
 
   const guaranteed=filtered.filter(s=>s.safety.pts>=85&&s.dir!=='BEKLE');
   const longs=filtered.filter(s=>s.dir==='LONG');
   const shorts=filtered.filter(s=>s.dir==='SHORT');
   const waits=filtered.filter(s=>s.dir==='BEKLE');
   const sorter=(a,b)=>b.safety.pts-a.safety.pts||b.conf-a.conf;
-  [guaranteed,longs,shorts].forEach(arr=>arr.sort(sorter));
+  [guaranteed,longs,shorts].forEach(a=>a.sort(sorter));
 
-  $('fcount').textContent=filtered.length+' coin tarandı';
-  const tot=COINS.length||1;
-  [['L',longs],['S',shorts],['W',waits],['G',guaranteed]].forEach(([k,arr])=>{
-    const dn=$(`dn-${k}`), nb=$(`nb-${k}`);
-    if(dn) dn.textContent=arr.length;
-    if(nb) nb.textContent=arr.length;
-  });
-  [$(`df-L`),$(`df-S`),$(`df-W`)].forEach((el,i)=>{if(el)el.style.width=([longs.length,shorts.length,waits.length][i]/tot*100)+'%'});
-
-  buildGrid('grid-G',guaranteed,force,'85+ güvenlik skorlu sinyal bekleniyor');
-  buildGrid('grid-L',longs,force,'Şu an LONG sinyali yok');
-  buildGrid('grid-S',shorts,force,'Şu an SHORT sinyali yok');
-  buildGrid('grid-W',waits,force,'Bekleme modunda');
+  $('fct').textContent=filtered.length+' coin tarandı';
+  [['G',guaranteed],['L',longs],['S',shorts],['W',waits]].forEach(([k,a])=>{const el=$(`nb-${k}`);if(el)el.textContent=a.length});
+  buildGrid('grid-G',guaranteed,force,'85+ güvenlik skoru bekleniyor');
+  buildGrid('grid-L',longs,force,'LONG sinyali yok');
+  buildGrid('grid-S',shorts,force,'SHORT sinyali yok');
+  buildGrid('grid-W',waits,force,'Bekleme modunda coin yok');
 
   // Hot banner
-  const hb=$('hotBanner'), hc=$('hotChips');
-  if(guaranteed.length>0){
-    hb.style.display='flex';
-    hc.innerHTML=guaranteed.slice(0,8).map(s=>`<div class="hc ${s.dir}" onclick="openChart('${s.coin}')"><span class="hcsym">${SYM(s.coin)}</span><span class="hcsc ${s.dir==='LONG'?'up':'dn'}">${s.dir} ${s.safety.pts}/100</span></div>`).join('');
-  } else { hb.style.display='none'; }
+  const hr=$('hotRow'),hc=$('hotChips');
+  if(guaranteed.length>0||Object.keys(G.spikes).length>0){
+    hr.style.display='flex';
+    hc.innerHTML=[
+      ...guaranteed.slice(0,5).map(s=>`<div class="hot-chip" onclick="openChart('${s.coin}')"><span class="hc-sym">${SYM(s.coin)}</span><span class="hc-dir ${s.dir==='LONG'?'up':'dn'}">${s.dir}</span><span class="hc-sc">${s.safety.pts}/100</span></div>`),
+      ...Object.values(G.spikes).slice(0,3).map(s=>`<div class="hot-chip spike-chip" onclick="openChart('${s.coin}')"><span class="hc-sym">${SYM(s.coin)}</span><span class="hc-dir ${s.dir==='LONG'?'up':'dn'}">⚡${s.dir}</span><span class="hc-sc">${s.conf}%</span></div>`)
+    ].join('');
+  }else hr.style.display='none';
 
-  // Spike banner
-  const spk=Object.values(G.spikes).filter(s=>Date.now()-s.time<5*60*1000);
-  const sb=$('spikeBanner'), sc=$('spikeChips');
-  if(spk.length>0){
-    sb.style.display='block';
-    sc.innerHTML=spk.slice(0,6).map(s=>`<div class="spike-chip" onclick="openChart('${s.coin}')"><span class="scsym">${SYM(s.coin)}</span><span class="scdir ${s.dir==='LONG'?'up':'dn'}">${s.dir}</span><span class="scconf">${s.conf}%</span></div>`).join('');
-    if(!sb.dataset.notified){sb.dataset.notified='1';playSound('spike');toast(`⚡ Spike: ${spk.map(s=>SYM(s.coin)).join(', ')}`,'tW')}
-  } else { sb.style.display='none'; delete sb.dataset.notified; }
-
-  renderMktList(); renderTicker(); renderSidebarPos(); updateTopbar();
-  $('sb-scan').textContent=new Date().toLocaleTimeString('tr-TR');
+  updateTopbar();
 }
 
-function buildGrid(gridId, sigs, force, emptyMsg) {
-  const grid=$(gridId); if(!grid) return;
+function buildGrid(gridId,sigs,force,emptyMsg){
+  const grid=$(gridId);if(!grid)return;
   if(!sigs.length){grid.innerHTML=`<div class="empty-st">${emptyMsg}</div>`;_grid[gridId]=null;return}
   const key=sigs.map(s=>s.coin+s.dir+Math.round(s.conf)).join(',');
-  if(!force&&_grid[gridId]===key){sigs.forEach(s=>updateCardPrices(s));return}
+  if(!force&&_grid[gridId]===key){sigs.forEach(s=>{document.querySelectorAll(`[data-cp="${s.coin}"]`).forEach(el=>el.textContent='$'+fmtP(s.price))});return}
   _grid[gridId]=key;
   grid.innerHTML=sigs.map(s=>cardHTML(s)).join('');
 }
 
-function updateCardPrices(sig) {
-  const {coin,price}=sig;
-  const prev=G.prev[coin]||price, pct=(price-prev)/prev*100;
-  document.querySelectorAll(`[data-cp="${coin}"]`).forEach(el=>el.textContent='$'+fmtP(price));
-  document.querySelectorAll(`[data-cc="${coin}"]`).forEach(el=>{el.textContent=(pct>=0?'+':'')+pct.toFixed(2)+'%';el.className='cchg '+(pct>=0?'up':'dn')});
-}
-
-function cardHTML(sig) {
-  const {coin,dir,score,conf,price,rsiV,stochV,e20,e50,macdHist,bbPct,bbSqueeze,ichO,obvT,divS,b3m,b1h,b4h,reasons,lev,margin,posSize,riskLabel,tp1,tp2,tp3,sl,liqPrice,rr,exitLabel,safety,srs}=sig;
+function cardHTML(sig){
+  const{coin,dir,score,conf,price,rsiV,e20,e50,macdHist,bbPct,bbSq,ichO,obvT,divS,b5m,b15,b1h,b4h,reasons,lev,margin,posSize,riskLabel,tp1,tp2,tp3,sl,liqPrice,rr,safety,entryRange,exitLabel,srs}=sig;
   const dc=dir==='LONG'?'L':dir==='SHORT'?'S':'W';
   const isNew=(G.sigAge[coin]||0)>Date.now()-120000;
-  const isSpike=!!G.spikes[coin];
   const isHot=safety.pts>=85;
-  const prev=G.prev[coin]||price, pct=(price-prev)/prev*100;
-  const rsiCls=rsiV==null?'neu':rsiV>70?'bear':rsiV<30?'bull':'neu';
-  const emaCls=(e20&&e50)?(e20>e50?'bull':'bear'):'neu';
-  const macdCls=macdHist!=null?(macdHist>0?'bull':'bear'):'neu';
-  const safCol=safety.level==='LOW'?'var(--G)':safety.level==='MED'?'var(--W)':safety.level==='HIGH'?'var(--P)':'var(--R)';
-  const safIcon=safety.level==='LOW'?'🟢':safety.level==='MED'?'🟡':safety.level==='HIGH'?'⚡':'🔴';
-  const safLbl=safety.level==='LOW'?'Low Risk':safety.level==='MED'?'Medium Risk':safety.level==='HIGH'?'High Risk':'Extreme Risk';
-  const scBcls=safety.pts>=85?(dir==='SHORT'?'hi-R':'hi-G'):'neu';
-  const rcls=riskLabel==='PERFECT'||riskLabel==='MAKSİMUM'?'up':riskLabel==='GÜÇLÜ'?'warn':riskLabel==='ORTA'?'warn':'dn';
-  // open position
+  const isSpike=!!G.spikes[coin];
+  const prev=G.prev[coin]||price,pct=(price-prev)/prev*100;
+  const scCls=isHot?'hot':safety.pts>=65?'ok':'risk';
+  const safColor=safety.level==='LOW'?'var(--G)':safety.level==='MED'?'var(--Y)':safety.level==='HIGH'?'#f97316':'var(--R)';
+  // Safety label in yellow per spec — warn if < 85
+  const scoreLabelColor=safety.pts>=85?'var(--Y)':safety.pts>=65?'var(--Y)':'var(--R)';
+  const rsiCls=rsiV==null?'W':rsiV>70?'dn':'up';
+  const emaCls=(e20&&e50)?(e20>e50?'up':'dn'):'W';
+  const macdCls=macdHist!=null?(macdHist>0?'up':'dn'):'W';
   const openPos=G.positions.find(p=>p.coin===coin);
-  const pocHTML=openPos?`<div class="pos-on-card">
-    <div class="poc-header">
-      <span class="poc-dir ${openPos.dir==='LONG'?'L':'S'}">${openPos.dir} ${openPos.lev}x</span>
-      <span class="poc-pnl" data-pos-coin="${coin}" data-entry="${openPos.entry}" data-dir="${openPos.dir}" data-lev="${openPos.lev}" data-margin="${openPos.margin}">
-        ${((G.price[coin]||openPos.entry)-openPos.entry)/openPos.entry*(openPos.dir==='LONG'?1:-1)*openPos.lev*openPos.margin>=0?'+':''}$${(Math.abs(((G.price[coin]||openPos.entry)-openPos.entry)/openPos.entry)*openPos.lev*openPos.margin).toFixed(2)}
-      </span>
+  // TF bias icons
+  const bIcon=b=>b==='bull'?'↑':b==='bear'?'↓':'→';
+  const bColor=b=>b==='bull'?'var(--G)':b==='bear'?'var(--R)':'var(--DIM2)';
+  // nearest S/R for entry
+  const nearSup=srs.filter(s=>s.t==='sup'&&s.p<price).sort((a,b)=>b.p-a.p)[0];
+  const nearRes=srs.filter(s=>s.t==='res'&&s.p>price).sort((a,b)=>a.p-b.p)[0];
+
+  const pocHTML=openPos?`<div class="cpos">
+    <div class="cpos-header">
+      <span class="cpos-dir ${openPos.dir==='LONG'?'L':'S'}">${openPos.dir} ${openPos.lev}x AÇIK</span>
+      <span class="cpos-pnl" data-ppos="${coin}" data-entry="${openPos.entry}" data-dir="${openPos.dir}" data-lev="${openPos.lev}" data-margin="${openPos.margin}">$0.00</span>
     </div>
-    <div class="poc-grid">
-      <div class="poc-i"><div class="pl">ENTRY</div><div class="pv">$${fmtP(openPos.entry)}</div></div>
-      <div class="poc-i"><div class="pl">TP</div><div class="pv" style="color:var(--G)">$${fmtP(openPos.tp)}</div></div>
-      <div class="poc-i"><div class="pl">SL</div><div class="pv" style="color:var(--R)">$${fmtP(openPos.sl)}</div></div>
+    <div class="cpos-grid">
+      <div class="cpos-i"><div class="pl">GİRİŞ</div><div class="pv">$${fmtP(openPos.entry)}</div></div>
+      <div class="cpos-i"><div class="pl">TP</div><div class="pv up">$${fmtP(openPos.tp)}</div></div>
+      <div class="cpos-i"><div class="pl">SL</div><div class="pv dn">$${fmtP(openPos.sl)}</div></div>
+      <div class="cpos-i"><div class="pl">SÜRE</div><div class="pv warn">${fmtDur(Date.now()-openPos.openTime)}</div></div>
     </div>
   </div>`:'';
 
-  return `<div class="card c${dc}${isHot?(dc==='S'?' hotS':' hot'):''}${isSpike?' spike-card':''}" onclick="openChart('${coin}')">
+  return `<div class="card c${dc}${isHot?' cHot':''}${isSpike?' cSpike':''}" onclick="openChart('${coin}')">
   ${isNew?'<div class="newbadge">YENİ</div>':''}
-  ${isSpike?'<div class="spikebadge">⚡SPIKE</div>':''}
-  <div class="score-b ${scBcls}">${safety.pts}/100</div>
   <div class="ch">
-    <div class="chleft">
-      <div class="cion ${dc}">${SYM(coin)}</div>
-      <div><div class="cname">${SYM(coin)}</div><div class="cpair">${PAIR(coin)}</div></div>
+    <div class="ch-left">
+      <div class="cion ${dc}">${SYM(coin).slice(0,4)}</div>
+      <div>
+        <div class="cname">${SYM(coin)}</div>
+        <div class="cpair">${PAIR(coin)}${isSpike?' ⚡':''}</div>
+      </div>
     </div>
-    <div class="cbadge ${dc}">${dir}</div>
+    <div class="ch-right">
+      <div class="cbadge ${dc}">${dir}</div>
+      <div style="font-family:var(--mono);font-size:11px;font-weight:700;color:${scoreLabelColor}">${safety.pts}/100 ${isHot?'🏆':safety.pts>=65?'✓':'⚠️'}</div>
+    </div>
   </div>
-  <div class="conf-row"><span class="conf-lbl">Güven: <b style="color:var(--hi)">${conf.toFixed(0)}%</b></span><span class="conf-pct" style="color:${safCol}">${safIcon} ${safLbl}</span></div>
-  <div class="conf-bar"><div class="conf-fill ${dc}" style="width:${conf}%"></div></div>
+  <div style="height:3px;background:var(--bd);margin:0 14px 6px;border-radius:2px;overflow:hidden"><div style="height:100%;width:${conf}%;background:linear-gradient(90deg,${dc==='L'?'var(--G)':dc==='S'?'var(--R)':'var(--DIM2)'},transparent);border-radius:2px"></div></div>
   <div class="cpr">
     <span class="cprice" data-cp="${coin}">$${fmtP(price)}</span>
     <span class="cchg ${pct>=0?'up':'dn'}" data-cc="${coin}">${pct>=0?'+':''}${pct.toFixed(2)}%</span>
+    <span style="font-family:var(--mono);font-size:11px;color:var(--DIM2);margin-left:4px">Güven ${conf.toFixed(0)}%</span>
   </div>
+  ${entryRange?`<div class="centry"><div><div class="centry-lbl">📍 GİRİŞ BÖLGESİ</div><div class="centry-val">${entryRange}</div></div>${nearSup?`<div class="centry-range">Destek $${fmtP(nearSup.p)}</div>`:''}${nearRes?`<div class="centry-range">Direnç $${fmtP(nearRes.p)}</div>`:''}</div>`:''}
   <div class="ccd">
-    <span class="ccdlbl">SONRAKİ MUM</span>
-    <span class="ccdtime ${dc}" data-cd-time="${coin}">—</span>
-    <div class="ccdbar"><div class="ccdfill ${dc}" data-cd-fill="${coin}"></div></div>
+    <span class="ccd-lbl">Sonraki mum</span>
+    <span class="ccd-time ${dc}" data-cd-time="${coin}">—</span>
+    <div class="ccd-bar"><div class="ccd-fill ${dc}" data-cd-fill="${coin}"></div></div>
+    <span style="font-family:var(--mono);font-size:11px;color:var(--Y);font-weight:700">⏱ ${exitLabel}</span>
   </div>
-  <div class="setup-box ${dc}">
-    <div class="setup-title">Trade Setup</div>
-    <div class="setup-grid">
-      <div class="setup-item"><div class="sl">Signal</div><div class="sv ${dc==='L'?'up':dc==='S'?'dn':''}">${dir}</div></div>
-      <div class="setup-item"><div class="sl">Leverage</div><div class="sv ${rcls}">${lev}x</div></div>
-      <div class="setup-item"><div class="sl">Confidence</div><div class="sv">${conf.toFixed(0)}%</div></div>
-      <div class="setup-item"><div class="sl">Risk</div><div class="sv ${safety.level==='LOW'?'low':safety.level==='MED'?'med':'hi'}">${riskLabel}</div></div>
-      <div class="setup-item"><div class="sl">Çıkış</div><div class="sv warn">${exitLabel}</div></div>
-      <div class="setup-item"><div class="sl">R/R</div><div class="sv low">${rr}:1</div></div>
-    </div>
+  <div class="clevels">
+    <div class="clv"><div class="clv-lbl en">ENTRY</div><div class="clv-val">$${fmtP(price)}</div></div>
+    <div class="clv"><div class="clv-lbl tp">TP2 +2.5%</div><div class="clv-val">$${fmtP(tp2)}</div></div>
+    <div class="clv"><div class="clv-lbl sl">STOP -1%</div><div class="clv-val">$${fmtP(sl)}</div></div>
   </div>
-  <div class="tp-row">
-    <div class="tp-box"><div class="tl">TP1 +1.5%</div><div class="tv" style="color:#4ade80">$${fmtP(tp1)}</div></div>
-    <div class="tp-box"><div class="tl">TP2 +2.5%</div><div class="tv" style="color:var(--G)">$${fmtP(tp2)}</div></div>
-    <div class="tp-box"><div class="tl">TP3 +4%</div><div class="tv" style="color:#10b981">$${fmtP(tp3)}</div></div>
+  <div style="display:flex;gap:4px;padding:0 14px 8px">
+    <div style="flex:1;background:var(--s2);border-radius:4px;padding:4px 7px;text-align:center"><div style="font-size:10px;color:var(--DIM2);font-weight:600">TP1</div><div style="font-family:var(--mono);font-size:11px;color:var(--G)">$${fmtP(tp1)}</div></div>
+    <div style="flex:1;background:var(--s2);border-radius:4px;padding:4px 7px;text-align:center"><div style="font-size:10px;color:var(--DIM2);font-weight:600">TP2</div><div style="font-family:var(--mono);font-size:11px;color:var(--G);font-weight:700">$${fmtP(tp2)}</div></div>
+    <div style="flex:1;background:var(--s2);border-radius:4px;padding:4px 7px;text-align:center"><div style="font-size:10px;color:var(--DIM2);font-weight:600">TP3</div><div style="font-family:var(--mono);font-size:11px;color:var(--G)">$${fmtP(tp3)}</div></div>
   </div>
-  <div class="safety-row">
-    <span class="safety-lbl">SL: $${fmtP(sl)}</span>
-    <span class="safety-lbl">Liq: $${fmtP(liqPrice)}</span>
-    <span class="exit-time">⏱ ${exitLabel}</span>
+  <div class="csetup">
+    <div class="cs"><div class="cs-lbl">Kaldıraç</div><div class="cs-val ${safety.pts>=80?'up':safety.pts>=65?'warn':'dn'}">${lev}x</div></div>
+    <div class="cs"><div class="cs-lbl">Risk</div><div class="cs-val" style="color:${safColor}">${riskLabel}</div></div>
+    <div class="cs"><div class="cs-lbl">R/R</div><div class="cs-val">${rr}:1</div></div>
+    <div class="cs"><div class="cs-lbl">RSI</div><div class="cs-val ${rsiCls}">${rsiV!=null?rsiV.toFixed(0):'—'}</div></div>
+    <div class="cs"><div class="cs-lbl">EMA</div><div class="cs-val ${emaCls}">${e20&&e50?(e20>e50?'BULL':'BEAR'):'—'}</div></div>
+    <div class="cs"><div class="cs-lbl">MACD</div><div class="cs-val ${macdCls}">${macdHist!=null?(macdHist>0?'POZ':'NEG'):'—'}</div></div>
   </div>
-  <div class="cinds" style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--bd)">
-    <div style="background:var(--s1);padding:5px 7px"><div style="font-family:var(--mono);font-size:9px;color:var(--dm)">RSI</div><div style="font-family:var(--mono);font-size:11px;font-weight:700;color:${rsiV>70?'var(--R)':rsiV<30?'var(--G)':'var(--B)'}">${rsiV!=null?rsiV.toFixed(0):'—'}</div></div>
-    <div style="background:var(--s1);padding:5px 7px"><div style="font-family:var(--mono);font-size:9px;color:var(--dm)">EMA</div><div style="font-family:var(--mono);font-size:11px;font-weight:700;color:${e20&&e50?(e20>e50?'var(--G)':'var(--R)'):'var(--dm)'}">${e20&&e50?(e20>e50?'BULL':'BEAR'):'—'}</div></div>
-    <div style="background:var(--s1);padding:5px 7px"><div style="font-family:var(--mono);font-size:9px;color:var(--dm)">MACD</div><div style="font-family:var(--mono);font-size:11px;font-weight:700;color:${macdHist!=null?(macdHist>0?'var(--G)':'var(--R)'):'var(--dm)'}">${macdHist!=null?(macdHist>0?'POZ':'NEG'):'—'}</div></div>
-    <div style="background:var(--s1);padding:5px 7px"><div style="font-family:var(--mono);font-size:9px;color:var(--dm)">Skor</div><div style="font-family:var(--mono);font-size:11px;font-weight:700;color:${score>=3?'var(--G)':score<=-3?'var(--R)':'var(--B)'}">${score>0?'+':''}${score}</div></div>
+  <div style="display:flex;gap:8px;padding:0 14px 6px;align-items:center">
+    ${[['5m',b5m],['15m',b15],['1s',b1h],['4s',b4h]].map(([l,b])=>`<span style="font-family:var(--mono);font-size:11px;color:${bColor(b)};font-weight:700">${l}${bIcon(b)}</span>`).join('')}
+    ${divS?`<span style="font-family:var(--mono);font-size:10px;color:var(--Y);margin-left:auto">${divS==='bullish'?'↑ Div':'↓ Div'}</span>`:''}
+    ${bbSq?`<span style="font-family:var(--mono);font-size:10px;color:var(--Y)">⚡ Squeeze</span>`:''}
   </div>
+  <div class="creasons">${reasons.map(r=>`<b>·</b> ${r}`).join('<br>')}</div>
   ${pocHTML}
-  <div class="cwhy">${reasons.map(r=>`<b>·</b> ${r}`).join('<br>')}</div>
   <div class="ctrade" onclick="event.stopPropagation()">
     <div class="ct-title">⚡ Hızlı İşlem — ${lev}x · ${exitLabel}</div>
     <div class="ct-row">
       <span class="ct-lbl">Marjin ($):</span>
       <input class="ct-inp" type="number" id="mi-${coin}" value="${margin}" min="5" onclick="event.stopPropagation()">
-      <span class="ct-note">${lev}x = $${posSize>=1000?(posSize/1000).toFixed(1)+'K':posSize}</span>
+      <span class="ct-note">${lev}x → $${posSize>=1000?(posSize/1000).toFixed(1)+'K':posSize}</span>
     </div>
     <div class="cbtns">
-      <button class="btnL" onclick="event.stopPropagation();openTrade('${coin}','LONG',${lev},'mi-${coin}')">▲ LONG ${lev}x</button>
-      <button class="btnS" onclick="event.stopPropagation();openTrade('${coin}','SHORT',${lev},'mi-${coin}')">▼ SHORT ${lev}x</button>
+      <button class="btn-long" onclick="event.stopPropagation();openTrade('${coin}','LONG',${lev},'mi-${coin}')">▲ LONG ${lev}x</button>
+      <button class="btn-short" onclick="event.stopPropagation();openTrade('${coin}','SHORT',${lev},'mi-${coin}')">▼ SHORT ${lev}x</button>
     </div>
   </div>
-  <button class="cchartbtn" onclick="event.stopPropagation();openChart('${coin}')">📊 Grafik → ${PAIR(coin)}</button>
+  <button class="cchart-btn" onclick="event.stopPropagation();openChart('${coin}')">📊 Tam Grafik → ${PAIR(coin)}</button>
 </div>`;
 }
 
-// ════════════════════════════════════════
-// MARKET LIST & TICKER
-// ════════════════════════════════════════
-function renderMktList() {
-  $('mktList').innerHTML=COINS.slice(0,60).map(c=>{
-    const p=G.price[c]||0, prev=G.prev[c]||p, pct=(p-prev)/prev*100;
-    const sig=G.sig[c], sp=G.spikes[c];
-    const dc=sig?.dir==='LONG'?'L':sig?.dir==='SHORT'?'S':'W';
-    const isNew=(G.sigAge[c]||0)>Date.now()-120000;
-    return`<div class="mrow ${G.chartCoin===c?'sel':''}" onclick="openChart('${c}')">
-      <div class="msym">${SYM(c)}${isNew?'<span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--W);margin-left:3px;vertical-align:middle;animation:blink .8s infinite"></span>':''}${sp?'⚡':''}</div>
-      <div class="mprice" id="mlp-${c}">$${fmtP(p)}</div>
-      <div class="mchg ${pct>=0?'up':'dn'}" id="mlc-${c}">${pct>=0?'+':''}${pct.toFixed(2)}%</div>
-      <div class="mdir-badge ${dc}">${sig?.dir||'—'}</div>
-    </div>`;
-  }).join('');
-}
-function updateMktRow(coin, price, pct) {
-  const lp=$(`mlp-${coin}`), lc=$(`mlc-${coin}`);
-  if(lp){lp.textContent='$'+fmtP(price);lp.style.color=pct>=0?'var(--G)':'var(--R)';setTimeout(()=>{if(lp)lp.style.color=''},600)}
-  if(lc){lc.textContent=(pct>=0?'+':'')+pct.toFixed(2)+'%';lc.className='mchg '+(pct>=0?'up':'dn')}
-}
-function renderTicker() {
-  const items=COINS.slice(0,40).map(c=>{
-    const p=G.price[c]||0,prev=G.prev[c]||p,pct=(p-prev)/prev*100;
-    return`<div class="tc" id="tc-${c}" onclick="openChart('${c}')"><span class="ts2">${SYM(c)}</span><span class="tp2" id="tcp-${c}">$${fmtP(p)}</span><span class="tch ${pct>=0?'up':'dn'}" id="tcc-${c}">${pct>=0?'+':''}${pct.toFixed(2)}%</span></div>`;
-  }).join('');
-  $('tickerTrack').innerHTML=items+items;
-}
-function updateTicker(coin, price, pct) {
-  const tp=$(`tcp-${coin}`),tc=$(`tcc-${coin}`);
-  if(tp) tp.textContent='$'+fmtP(price);
-  if(tc){tc.textContent=(pct>=0?'+':'')+pct.toFixed(2)+'%';tc.className='tch '+(pct>=0?'up':'dn')}
-}
-
-// ════════════════════════════════════════
+// ═══════════════════════════════════
 // TRADING
-// ════════════════════════════════════════
+// ═══════════════════════════════════
 const livePnl=()=>G.positions.reduce((s,p)=>{const cp=G.price[p.coin]||p.entry;const pc=p.dir==='LONG'?(cp-p.entry)/p.entry:(p.entry-cp)/p.entry;return s+p.margin*p.lev*pc},0);
-function openTrade(coin, dir, lev, miId) {
+function openTrade(coin,dir,lev,miId){
   event.stopPropagation();
-  const price=G.price[coin]; if(!price){toast('Fiyat alınamadı','tS');return}
-  const inp=document.getElementById(miId);
-  const margin=inp?Math.max(5,+inp.value||50):50;
-  if(margin>G.balance){toast('Yetersiz bakiye!','tS');return}
+  const price=G.price[coin];if(!price){toast('Fiyat alınamadı','tS');return}
+  const inp=document.getElementById(miId),margin=inp?Math.max(5,+inp.value||50):50;
+  if(margin>G.balance){toast('Yetersiz bakiye! $'+G.balance.toFixed(0),'tS');return}
   G.balance-=margin;
   const liqPct=1/lev*0.9;
   const pos={id:Date.now(),coin,dir,entry:price,margin,lev,
@@ -1317,229 +1107,207 @@ function openTrade(coin, dir, lev, miId) {
     openTime:Date.now()};
   G.positions.push(pos);
   G.equity.push(G.balance+livePnl());
-  renderSidebarPos(); updateTopbar();
+  saveToLS();updateTopbar();
   toast(`${dir} açıldı — ${SYM(coin)} @$${fmtP(price)} | ${lev}x | $${margin}`,dir==='LONG'?'tL':'tS');
-  renderAll(true); // refresh card to show position
-}
-function closeTrade(id) {
-  const idx=G.positions.findIndex(p=>p.id===id); if(idx===-1) return;
-  const pos=G.positions[idx], cp=G.price[pos.coin]||pos.entry;
-  const pct=pos.dir==='LONG'?(cp-pos.entry)/pos.entry:(pos.entry-cp)/pos.entry;
-  const pnl=pos.margin*pos.lev*pct;
-  G.balance+=pos.margin+pnl; G.totalPnl+=pnl; if(pnl>0) G.wins++;
-  G.history.push({...pos,closePrice:cp,pnl,closeTime:Date.now()});
-  G.positions.splice(idx,1);
-  G.equity.push(G.balance); if(G.equity.length>400) G.equity.shift();
-  renderSidebarPos(); updateTopbar();
-  toast(`Kapatıldı PNL: ${pnl>=0?'+':''}$${pnl.toFixed(2)}`,'tN');
+  addNotif(`${dir} Pozisyon Açıldı: ${SYM(coin)}`,`Giriş: $${fmtP(price)} · ${lev}x · Marjin: $${margin}`,'signal');
   renderAll(true);
 }
-function checkPositions(coin) {
-  const cp=G.price[coin]; let changed=false;
+function closeTrade(id,fromBtn=false){
+  if(fromBtn)event.stopPropagation();
+  const idx=G.positions.findIndex(p=>p.id===id);if(idx===-1)return;
+  const pos=G.positions[idx],cp=G.price[pos.coin]||pos.entry;
+  const pct=pos.dir==='LONG'?(cp-pos.entry)/pos.entry:(pos.entry-cp)/pos.entry;
+  const pnl=pos.margin*pos.lev*pct;
+  G.balance+=pos.margin+pnl;G.totalPnl+=pnl;if(pnl>0)G.wins++;
+  G.history.push({...pos,closePrice:cp,pnl,closeTime:Date.now()});
+  G.positions.splice(idx,1);
+  G.equity.push(G.balance);if(G.equity.length>400)G.equity.shift();
+  saveToLS();updateTopbar();
+  toast(`Kapatıldı PNL: ${pnl>=0?'+':''}$${pnl.toFixed(2)}`,'tN');
+  renderAll(true);
+  if($('pgPos').classList.contains('on'))renderPositionsPage();
+}
+function checkPositions(coin){
+  const cp=G.price[coin];let changed=false;
   G.positions.filter(p=>p.coin===coin).forEach(pos=>{
     if(pos.dir==='LONG'?cp<=pos.liqPrice:cp>=pos.liqPrice){
-      G.totalPnl-=pos.margin;
-      G.history.push({...pos,closePrice:cp,pnl:-pos.margin,closeTime:Date.now()});
-      G.positions=G.positions.filter(p=>p.id!==pos.id);
-      G.equity.push(G.balance); if(G.equity.length>400) G.equity.shift();
-      changed=true; toast(`LİKİDE — ${SYM(coin)}`,'tS');
-    } else if(pos.dir==='LONG'?cp>=pos.tp:cp<=pos.tp){closeTrade(pos.id);changed=true}
+      G.totalPnl-=pos.margin;G.history.push({...pos,closePrice:cp,pnl:-pos.margin,closeTime:Date.now()});
+      G.positions=G.positions.filter(p=>p.id!==pos.id);G.equity.push(G.balance);if(G.equity.length>400)G.equity.shift();
+      changed=true;saveToLS();toast(`LİKİDE — ${SYM(coin)}`,'tS');
+      addNotif(`💥 Likide: ${SYM(coin)}`,`$${fmtP(pos.entry)} giriş · Kayıp: $${pos.margin.toFixed(2)}`,'warn');
+    }else if(pos.dir==='LONG'?cp>=pos.tp:cp<=pos.tp){closeTrade(pos.id);changed=true}
     else if(pos.dir==='LONG'?cp<=pos.sl:cp>=pos.sl){closeTrade(pos.id);changed=true}
   });
-  if(changed){renderSidebarPos();updateTopbar()}
+  if(changed){updateTopbar()}
 }
-function renderSidebarPos() {
-  const el=$('sbPoslist'); if(!el) return;
-  if(!G.positions.length){
-    el.innerHTML='<div class="sbst"><span class="sbk">Pozisyon yok</span></div>';
-  } else {
-    el.innerHTML=G.positions.map(pos=>{
-      const cp=G.price[pos.coin]||pos.entry;
-      const pct=pos.dir==='LONG'?(cp-pos.entry)/pos.entry:(pos.entry-cp)/pos.entry;
-      const pnl=pos.margin*pos.lev*pct;
-      return`<div class="sbst"><span class="sbk">${SYM(pos.coin)} ${pos.dir[0]} ${pos.lev}x</span><span class="sbv ${pnl>=0?'up':'dn'}">${pnl>=0?'+':''}$${pnl.toFixed(2)}</span></div>
-      <div style="display:flex;justify-content:flex-end;padding:0 2px 3px"><button onclick="closeTrade(${pos.id})" style="background:none;border:1px solid var(--bd);color:var(--dm);cursor:pointer;border-radius:3px;padding:1px 6px;font-family:var(--mono);font-size:8px">Kapat</button></div>`;
-    }).join('');
-  }
+function updateTopbar(){
   const tot=G.totalPnl+livePnl();
-  $('sb-bal').textContent='$'+G.balance.toFixed(2);
-  $('sb-pnl').textContent=(tot>=0?'+':'')+'$'+tot.toFixed(2);
-  $('sb-pnl').className='sbv '+(tot>=0?'up':'dn');
-  $('sb-wr').textContent=G.history.length?(G.wins/G.history.length*100).toFixed(0)+'%':'—';
-  $('sb-tr').textContent=G.history.length;
-}
-function updateTopbar() {
-  const tot=G.totalPnl+livePnl();
-  $('t-bal').textContent='$'+G.balance.toFixed(2);
+  if($('balInp')&&$('balInp')!==document.activeElement)$('balInp').value=G.balance.toFixed(2);
   $('t-pos').textContent=G.positions.length;
   $('t-pnl').textContent=(tot>=0?'+':'')+'$'+tot.toFixed(2);
   $('t-pnl').className='tsv '+(tot>=0?'up':tot<0?'dn':'');
 }
-
-// ════════════════════════════════════════
-// PORTFOLIO
-// ════════════════════════════════════════
-function renderPortfolio() {
-  const live=livePnl(), total=G.totalPnl+live, wr=G.history.length?(G.wins/G.history.length*100).toFixed(0)+'%':'—';
-  let peak=G.startBal, mdd=0; G.equity.forEach(v=>{peak=Math.max(peak,v);mdd=Math.max(mdd,(peak-v)/peak*100)});
-  $('portStats').innerHTML=`
-    <div class="pstat"><div class="psl">Bakiye</div><div class="psv">$${G.balance.toFixed(2)}</div><div class="pss">Başlangıç: $${G.startBal}</div></div>
-    <div class="pstat"><div class="psl">Toplam PNL</div><div class="psv ${total>=0?'up':'dn'}">${total>=0?'+':''}$${total.toFixed(2)}</div><div class="pss">${((total/G.startBal)*100).toFixed(1)}%</div></div>
-    <div class="pstat"><div class="psl">Win Rate</div><div class="psv ${parseFloat(wr)>50?'up':'dn'}">${wr}</div><div class="pss">${G.wins}K/${G.history.length-G.wins}L</div></div>
-    <div class="pstat"><div class="psl">Max DD</div><div class="psv warn">${mdd.toFixed(1)}%</div><div class="pss">Zirve düşüş</div></div>
-    <div class="pstat"><div class="psl">Açık Poz.</div><div class="psv">${G.positions.length}</div><div class="pss">Marjin: $${G.positions.reduce((s,p)=>s+p.margin,0).toFixed(0)}</div></div>
-    <div class="pstat"><div class="psl">İşlemler</div><div class="psv">${G.history.length}</div><div class="pss">PNL: ${live>=0?'+':''}$${live.toFixed(2)}</div></div>`;
-  const acc=getAccuracy();
-  $('accPanel').innerHTML=`
-    <div class="abp-item"><div class="abl">Başarı Oranı</div><div class="abv ${acc.pct>=60?'up':acc.pct<40?'dn':''}">${acc.pct!=null?acc.pct+'%':'—'}</div></div>
-    <div class="abp-item"><div class="abl">TP Hit</div><div class="abv up">${acc.tp}</div></div>
-    <div class="abp-item"><div class="abl">SL Hit</div><div class="abv dn">${acc.sl}</div></div>
-    <div class="abp-item"><div class="abl">Toplam Sinyal</div><div class="abv">${acc.total}</div></div>
-    <div class="abp-item"><div class="abl">Bekleyen</div><div class="abv warn">${G.sigHistory.filter(h=>h.result==='pending').length}</div></div>`;
-  // Signal history table
-  $('sigHistBody').innerHTML=G.sigHistory.slice(-30).reverse().map(h=>`<tr>
+function renderPositionsPage(){
+  const stats=$('posStats');
+  const tot=G.totalPnl+livePnl();
+  const wr=G.history.length?(G.wins/G.history.length*100).toFixed(0)+'%':'—';
+  stats.innerHTML=`<span style="color:var(--DIM2);font-weight:700">Bakiye:</span><span style="color:var(--W);font-weight:800">$${G.balance.toFixed(2)}</span><span style="color:var(--DIM2);font-weight:700">PNL:</span><span style="color:${tot>=0?'var(--G)':'var(--R)'};font-weight:800">${tot>=0?'+':''}$${tot.toFixed(2)}</span><span style="color:var(--DIM2);font-weight:700">Win:</span><span style="color:var(--G);font-weight:800">${wr}</span>`;
+  const posCards=$('posCards');
+  if(!G.positions.length){posCards.innerHTML='<div style="font-size:14px;color:var(--DIM2);padding:20px 0;text-align:center">Açık pozisyon yok</div>'}
+  else{
+    posCards.innerHTML=G.positions.map(pos=>{
+      const cp=G.price[pos.coin]||pos.entry;
+      const pnlPct=pos.dir==='LONG'?(cp-pos.entry)/pos.entry:(pos.entry-cp)/pos.entry;
+      const pnl=pos.margin*pos.lev*pnlPct;
+      const dur=Date.now()-pos.openTime;
+      const safety=G.safetyScores[pos.coin]||{exitMin:60};
+      const exitRemain=Math.max(0,(pos.openTime+safety.exitMin*60000)-Date.now());
+      const exitPct=Math.min(100,(dur/(safety.exitMin*60000))*100);
+      return `<div class="pos-card pos-${pos.dir==='LONG'?'L':'S'}">
+        <div class="pos-top">
+          <div>
+            <div class="pos-coin">${SYM(pos.coin)}</div>
+            <div style="font-size:12px;color:var(--DIM2);font-weight:600;margin-top:2px">${PAIR(pos.coin)}</div>
+          </div>
+          <div class="pos-dir-badge ${pos.dir==='LONG'?'L':'S'}">${pos.dir} ${pos.lev}x</div>
+          <div class="pos-pnl-big ${pnl>=0?'up':'dn'}" data-ppos="${pos.coin}" data-entry="${pos.entry}" data-dir="${pos.dir}" data-lev="${pos.lev}" data-margin="${pos.margin}">${pnl>=0?'+':''}$${pnl.toFixed(2)} (${(pnlPct*pos.lev*100).toFixed(2)}%)</div>
+        </div>
+        <div class="pos-grid">
+          <div class="pos-item"><div class="pl">GİRİŞ FİYATI</div><div class="pv">$${fmtP(pos.entry)}</div></div>
+          <div class="pos-item"><div class="pl">ANLAK FİYAT</div><div class="pv ${cp>pos.entry?'up':'dn'}">$${fmtP(cp)}</div></div>
+          <div class="pos-item"><div class="pl">MARJİN</div><div class="pv">$${pos.margin.toFixed(2)}</div></div>
+          <div class="pos-item"><div class="pl">POZİSYON</div><div class="pv">$${(pos.margin*pos.lev).toFixed(0)}</div></div>
+          <div class="pos-item"><div class="pl">TAKE PROFIT</div><div class="pv up">$${fmtP(pos.tp)}</div></div>
+          <div class="pos-item"><div class="pl">STOP LOSS</div><div class="pv dn">$${fmtP(pos.sl)}</div></div>
+          <div class="pos-item"><div class="pl">LİKİDASYON</div><div class="pv dn">$${fmtP(pos.liqPrice)}</div></div>
+          <div class="pos-item"><div class="pl">GİRİŞ SAATİ</div><div class="pv warn">${new Date(pos.openTime).toLocaleTimeString('tr-TR')}</div></div>
+        </div>
+        <div class="pos-footer">
+          <span class="pos-timer">⏱ Süre: ${fmtDur(dur)}</span>
+          ${exitRemain>0?`<span style="font-family:var(--mono);font-size:11px;color:var(--Y)">Önerilen çıkış: ${fmtSecs(Math.floor(exitRemain/1000))}</span>`:'<span style="color:var(--R);font-weight:700;font-size:11px">⚠️ Çıkış zamanı!</span>'}
+          <div class="pos-exit-bar"><div class="pos-exit-fill" style="width:${exitPct}%"></div></div>
+          <button class="close-btn" onclick="closeTrade(${pos.id},true);renderPositionsPage()">Kapat</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  $('histBody').innerHTML=!G.history.length?'<tr><td colspan="9" style="text-align:center;color:var(--DIM2);padding:16px">İşlem geçmişi yok</td></tr>':G.history.slice(-50).reverse().map((h,idx)=>`<tr>
     <td class="hi">${SYM(h.coin)}</td>
     <td><span style="color:${h.dir==='LONG'?'var(--G)':'var(--R)'};font-weight:700">${h.dir}</span></td>
     <td>$${fmtP(h.entry)}</td>
-    <td style="color:var(--G)">$${fmtP(h.tp)}</td>
-    <td style="color:var(--R)">$${fmtP(h.sl)}</td>
-    <td style="font-weight:700;color:${h.result==='TP'?'var(--G)':h.result==='SL'?'var(--R)':'var(--dm)'}">${h.result==='TP'?'✓ TP':h.result==='SL'?'✗ SL':'⏳ Bekle'}</td>
-    <td>${new Date(h.openTime).toLocaleTimeString('tr-TR')}</td>
+    <td>$${fmtP(h.closePrice)}</td>
+    <td>${h.lev}x</td>
+    <td class="${h.pnl>=0?'up':'dn'}">${h.pnl>=0?'+':''}$${h.pnl.toFixed(2)}</td>
+    <td class="${h.pnl>=0?'up':'dn'}">${((h.pnl/h.margin)*100).toFixed(1)}%</td>
+    <td>${h.closeTime?fmtDur(h.closeTime-h.openTime):'—'}</td>
+    <td><button class="del-btn" onclick="deleteHistItem(${G.history.length-1-idx})">×</button></td>
   </tr>`).join('');
-  // Positions
-  $('posBody').innerHTML=!G.positions.length?'<tr><td colspan="8" style="text-align:center;color:var(--dm);padding:12px">Pozisyon yok</td></tr>':G.positions.map(pos=>{
-    const cp=G.price[pos.coin]||pos.entry, pnl=pos.margin*pos.lev*(pos.dir==='LONG'?(cp-pos.entry)/pos.entry:(pos.entry-cp)/pos.entry);
-    return`<tr><td class="hi">${SYM(pos.coin)}</td><td><span style="color:${pos.dir==='LONG'?'var(--G)':'var(--R)'};font-weight:700">${pos.dir}</span></td><td>$${fmtP(pos.entry)}</td><td>$${fmtP(cp)}</td><td>${pos.lev}x</td><td class="${pnl>=0?'up':'dn'}">${pnl>=0?'+':''}$${pnl.toFixed(2)}</td><td style="font-family:var(--mono);font-size:10px">${fmtDur(Date.now()-pos.openTime)}</td><td><button onclick="closeTrade(${pos.id});renderPortfolio()" style="background:none;border:1px solid var(--bd);color:var(--dm);cursor:pointer;border-radius:3px;padding:2px 7px;font-family:var(--mono);font-size:8px">Kapat</button></td></tr>`;
-  }).join('');
-  $('histBody').innerHTML=!G.history.length?'<tr><td colspan="7" style="text-align:center;color:var(--dm);padding:12px">İşlem yok</td></tr>':G.history.slice(-30).reverse().map(h=>`<tr><td>${SYM(h.coin)}</td><td><span style="color:${h.dir==='LONG'?'var(--G)':'var(--R)'}">${h.dir}</span></td><td>$${fmtP(h.entry)}</td><td>$${fmtP(h.closePrice)}</td><td>${h.lev}x</td><td class="${h.pnl>=0?'up':'dn'}">${h.pnl>=0?'+':''}$${h.pnl.toFixed(2)}</td><td>${h.closeTime?fmtDur(h.closeTime-h.openTime):'—'}</td></tr>`).join('');
-  drawEquity();
 }
-function drawEquity() {
-  const cv=$('eqCv'); if(!cv) return;
-  const W=cv.offsetWidth||400; cv.width=W; cv.height=110;
-  const ctx=cv.getContext('2d'), pts=G.equity;
-  ctx.fillStyle='#04060e'; ctx.fillRect(0,0,W,110);
-  if(pts.length<2) return;
-  const mn=Math.min(...pts)*0.998, mx=Math.max(...pts)*1.002;
-  const toX=i=>i/(pts.length-1)*W, toY=v=>108-((v-mn)/(mx-mn))*104;
-  const isUp=pts.at(-1)>=G.startBal;
-  const gr=ctx.createLinearGradient(0,0,0,110);
-  gr.addColorStop(0,isUp?'rgba(0,230,118,.22)':'rgba(255,23,68,.22)'); gr.addColorStop(1,'transparent');
-  ctx.beginPath(); pts.forEach((v,i)=>i===0?ctx.moveTo(toX(i),toY(v)):ctx.lineTo(toX(i),toY(v)));
-  ctx.lineTo(W,110); ctx.lineTo(0,110); ctx.closePath(); ctx.fillStyle=gr; ctx.fill();
-  ctx.beginPath(); pts.forEach((v,i)=>i===0?ctx.moveTo(toX(i),toY(v)):ctx.lineTo(toX(i),toY(v)));
-  ctx.strokeStyle=isUp?'#00e676':'#ff1744'; ctx.lineWidth=1.5; ctx.stroke();
-  const sy=toY(G.startBal);
-  ctx.beginPath(); ctx.setLineDash([3,3]); ctx.moveTo(0,sy); ctx.lineTo(W,sy);
-  ctx.strokeStyle='rgba(144,164,190,.2)'; ctx.lineWidth=.7; ctx.stroke(); ctx.setLineDash([]);
-}
+function deleteHistItem(idx){if(!confirm('Bu kaydı sil?'))return;const actualIdx=G.history.length-1-idx;if(actualIdx>=0){const h=G.history[actualIdx];G.totalPnl-=h.pnl;if(h.pnl>0)G.wins--;G.history.splice(actualIdx,1);saveToLS();renderPositionsPage();updateTopbar()}}
 
-// ════════════════════════════════════════
-// ALARMS
-// ════════════════════════════════════════
-function initAlmSel() {
-  const sel=$('almCoin'); if(!sel) return;
-  COINS.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=PAIR(c);sel.appendChild(o)});
-}
-function setAlmType(t){G.almType=t;$('afAbove').className='af-type above'+(t==='above'?' sel':'');$('afBelow').className='af-type below'+(t==='below'?' sel':'')}
-function addAlarm(){const coin=$('almCoin').value,price=+$('almPrice').value;if(!price){toast('Fiyat girin','tS');return}G.alarms.push({id:Date.now(),coin,price,type:G.almType,active:true});$('almPrice').value='';renderAlmList();toast(`Alarm: ${PAIR(coin)} ${G.almType==='above'?'▲':'▼'} $${fmtP(price)}`,'tN')}
-function deleteAlarm(id){G.alarms=G.alarms.filter(a=>a.id!==id);renderAlmList()}
-function checkAlarmsCoin(coin,price){
-  G.alarms.filter(a=>a.coin===coin&&a.active).forEach(a=>{
-    const hit=a.type==='above'?price>=a.price:price<=a.price;
-    if(hit){a.active=false;toast(`🔔 ALARM: ${PAIR(coin)} $${fmtP(a.price)}`,'tW');if(Notification?.permission==='granted')new Notification('CryptoSignal',{body:`${PAIR(coin)} $${fmtP(a.price)} geçti!`});renderAlmList()}
+// ═══════════════════════════════════
+// ACCURACY PAGE
+// ═══════════════════════════════════
+function renderAccPage(){
+  const acc=getAccuracy();
+  let totalSimPnl=0;
+  G.sigHistory.filter(h=>h.result!=='pending').forEach(h=>{
+    const simMargin=h.simMargin||100,simLev=h.simLev||5;
+    if(h.result==='TP')totalSimPnl+=simMargin*simLev*0.025;
+    if(h.result==='SL')totalSimPnl-=simMargin*simLev*0.010;
   });
-}
-function renderAlmList(){
-  const el=$('almList'); if(!el) return;
-  if(!G.alarms.length){el.innerHTML='<div class="empty-st">Alarm yok</div>';return}
-  el.innerHTML=G.alarms.map(a=>{const cp=G.price[a.coin]||0,dist=cp>0?((a.price-cp)/cp*100):0;
-    return`<div class="alm-card ${a.active?'':'alm-done'}">
-      <div class="alm-dot" style="background:${a.active?(a.type==='above'?'var(--G)':'var(--R)'):'var(--dm)'}"></div>
-      <div class="alm-info"><div class="alm-sym">${PAIR(a.coin)} <span style="font-size:8px;color:${a.type==='above'?'var(--G)':'var(--R)'}">${a.type==='above'?'▲':'▼'} $${fmtP(a.price)}</span></div>
-      <div class="alm-det">${a.active?`${dist>=0?'+':''}${dist.toFixed(2)}% uzakta`:'✓ Tetiklendi'}</div></div>
-      <div class="alm-cur">$${fmtP(cp)}</div>
-      <button class="alm-del" onclick="deleteAlarm(${a.id})">Sil</button>
-    </div>`;
+  $('accStatGrid').innerHTML=`
+    <div class="acc-stat"><div class="asl">Başarı Oranı</div><div class="asv ${acc.pct>=60?'up':acc.pct<40?'dn':''}">${acc.pct!=null?acc.pct+'%':'—'}</div><div class="ass">${acc.total} kapalı sinyal</div></div>
+    <div class="acc-stat"><div class="asl">TP Hit</div><div class="asv up">${acc.tp}</div><div class="ass">Hedef tuttu</div></div>
+    <div class="acc-stat"><div class="asl">SL Hit</div><div class="asv dn">${acc.sl}</div><div class="ass">Stop kesildi</div></div>
+    <div class="acc-stat"><div class="asl">Sim. Toplam PNL</div><div class="asv ${totalSimPnl>=0?'up':'dn'}">${totalSimPnl>=0?'+':''}$${totalSimPnl.toFixed(2)}</div><div class="ass">Eğer girseydin</div></div>
+    <div class="acc-stat"><div class="asl">Bekleyen</div><div class="asv warn">${G.sigHistory.filter(h=>h.result==='pending').length}</div><div class="ass">Takip ediliyor</div></div>
+    <div class="acc-stat"><div class="asl">Toplam Kayıt</div><div class="asv">${G.sigHistory.length}</div><div class="ass">Sinyal geçmişi</div></div>`;
+  $('sigHistBody').innerHTML=!G.sigHistory.length?'<tr><td colspan="9" style="text-align:center;color:var(--DIM2);padding:16px">Sinyal geçmişi yok</td></tr>':G.sigHistory.slice(-50).reverse().map((h,idx)=>{
+    const simMargin=h.simMargin||100,simLev=h.simLev||5;
+    const simPnl=h.result==='TP'?simMargin*simLev*0.025:h.result==='SL'?-simMargin*simLev*0.010:null;
+    return`<tr>
+      <td class="hi">${SYM(h.coin)}</td>
+      <td><span style="color:${h.dir==='LONG'?'var(--G)':'var(--R)'};font-weight:700">${h.dir}</span></td>
+      <td>$${fmtP(h.entry)}</td>
+      <td style="color:var(--G)">$${fmtP(h.tp)}</td>
+      <td style="color:var(--R)">$${fmtP(h.sl)}</td>
+      <td class="${h.result==='TP'?'up':h.result==='SL'?'dn':''}" style="font-weight:700">${h.result==='TP'?'✓ TP':h.result==='SL'?'✗ SL':'⏳ Bekle'}</td>
+      <td class="${simPnl!=null?(simPnl>=0?'up':'dn'):'warn'}">${simPnl!=null?(simPnl>=0?'+':'')+'$'+simPnl.toFixed(2):'—'}</td>
+      <td>${new Date(h.openTime).toLocaleTimeString('tr-TR')}</td>
+      <td><button class="del-btn" onclick="deleteSigHist(${G.sigHistory.length-1-idx})">×</button></td>
+    </tr>`;
   }).join('');
 }
+function deleteSigHist(idx){const actual=G.sigHistory.length-1-idx;if(actual>=0){G.sigHistory.splice(actual,1);saveToLS();renderAccPage()}}
 
-// ════════════════════════════════════════
-// COUNTDOWN
-// ════════════════════════════════════════
-function startCountdown() {
-  if(G.cdTO) clearInterval(G.cdTO);
-  G.cdTO = setInterval(() => {
-    const now=Date.now(), ms15=15*60*1000, next=Math.ceil(now/ms15)*ms15;
-    const secs=Math.max(0,Math.floor((next-now)/1000));
-    const pct=(1-secs/(ms15/1000))*100, ts=fmtSecs(secs);
+// ═══════════════════════════════════
+// ALARMS
+// ═══════════════════════════════════
+function initAlmSel(){const sel=$('almCoin');if(!sel)return;COINS.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=PAIR(c);sel.appendChild(o)})}
+function setAlmType(t){G.almType=t;$('afAbove').className='af-type above'+(t==='above'?' sel':'');$('afBelow').className='af-type below'+(t==='below'?' sel':'')}
+function addAlarm(){const coin=$('almCoin').value,price=+$('almPrice').value;if(!price){toast('Fiyat girin','tS');return}G.alarms.push({id:Date.now(),coin,price,type:G.almType,active:true});$('almPrice').value='';renderAlmList();toast(`Alarm: ${PAIR(coin)} $${fmtP(price)}`,'tN')}
+function deleteAlarm(id){G.alarms=G.alarms.filter(a=>a.id!==id);renderAlmList()}
+function checkAlarmsCoin(coin,price){G.alarms.filter(a=>a.coin===coin&&a.active).forEach(a=>{const hit=a.type==='above'?price>=a.price:price<=a.price;if(hit){a.active=false;toast(`🔔 ${PAIR(coin)} $${fmtP(a.price)}`,'tW');addNotif(`🔔 Alarm Tetiklendi: ${SYM(coin)}`,`$${fmtP(a.price)} seviyesine ${a.type==='above'?'ulaştı':'düştü'}`,'warn');if(Notification?.permission==='granted')new Notification('VurKaç Alarm',{body:`${PAIR(coin)} $${fmtP(a.price)} geçti!`});renderAlmList()}})}
+function renderAlmList(){const el=$('almList');if(!el)return;if(!G.alarms.length){el.innerHTML='<div class="empty-st">Alarm yok</div>';return}el.innerHTML=G.alarms.map(a=>{const cp=G.price[a.coin]||0,dist=cp>0?((a.price-cp)/cp*100):0;return`<div class="alm-card ${a.active?'':'alm-done'}"><div class="alm-dot" style="background:${a.active?(a.type==='above'?'var(--G)':'var(--R)'):'var(--DIM)'}"></div><div style="flex:1"><div class="alm-sym">${SYM(a.coin)}</div><div class="alm-det">${a.type==='above'?'▲ Yukarı':'▼ Aşağı'} $${fmtP(a.price)} · ${a.active?`${dist>=0?'+':''}${dist.toFixed(2)}% uzakta`:'✓ Tetiklendi'}</div></div><div class="alm-cur">$${fmtP(cp)}</div><button class="alm-del" onclick="deleteAlarm(${a.id})">Sil</button></div>`}).join('')}
+
+// ═══════════════════════════════════
+// COUNTDOWN & SCAN
+// ═══════════════════════════════════
+const SCAN_INT=10*60*1000;
+function startCountdown(){
+  if(G.cdTO)clearInterval(G.cdTO);
+  G.cdTO=setInterval(()=>{
+    const now=Date.now(),ms15=15*60*1000,next=Math.ceil(now/ms15)*ms15;
+    const secs=Math.max(0,Math.floor((next-now)/1000)),pct=(1-secs/(ms15/1000))*100,ts=fmtSecs(secs);
     document.querySelectorAll('[data-cd-time]').forEach(el=>el.textContent=ts);
     document.querySelectorAll('[data-cd-fill]').forEach(el=>el.style.width=pct+'%');
-  }, 1000);
+    // Scan countdown
+    if(G.scanNext){const ss=Math.max(0,Math.floor((G.scanNext-now)/1000));const scanTs=fmtSecs(ss);$('t-scan').textContent=scanTs;$('footerScan').textContent=scanTs;const fillPct=(1-ss/(SCAN_INT/1000))*100;$('scanBarFill').style.width=fillPct+'%'}
+  },1000);
 }
-
-// ════════════════════════════════════════
-// AUTO SCAN — every 10 min
-// ════════════════════════════════════════
-const SCAN_INTERVAL = 10*60*1000;
-function scheduleScan() {
-  if(G.scanTO) clearTimeout(G.scanTO);
-  G.scanNext = Date.now()+SCAN_INTERVAL;
-  $('sdot').className='sdot off';
-  $('sLbl').textContent='10dk sonra tarama';
-  G.scanTO = setTimeout(async () => {
-    $('sdot').className='sdot scan';
-    $('sLbl').textContent='Taranıyor...';
+function scheduleScan(){
+  if(G.scanTO)clearTimeout(G.scanTO);
+  G.scanNext=Date.now()+SCAN_INT;
+  G.scanTO=setTimeout(async()=>{
+    $('t-scan').textContent='Taranıyor...';
     await Promise.all(COINS.map(c=>fetchKlines(c,'15m',5)));
     await fetchFunding();
     renderAll(true);
-    updateAccuracyUI();
-    $('sdot').className='sdot live';
-    $('sLbl').textContent='Tarama tamam · '+COINS.length+' coin';
-    setTimeout(scheduleScan, 3000);
-  }, SCAN_INTERVAL);
+    setTimeout(scheduleScan,3000);
+  },SCAN_INT);
 }
-async function manualRefresh() {
-  if(G.rfLock) return;
-  G.rfLock = true;
-  const btn=$('rfBtn'); btn.classList.add('spin');
-  $('sdot').className='sdot scan'; $('sLbl').textContent='Manuel tarama...';
+async function manualRefresh(){
+  if(G.rfLock)return;G.rfLock=true;
+  const btn=$('rfBtn');btn.classList.add('spin');
   await Promise.all(COINS.map(c=>fetchKlines(c,'15m',10)));
-  await fetchFunding();
+  await Promise.all([fetchFunding(),fetchFearGreed()]);
   renderAll(true);
-  renderMktList(); renderTicker();
-  btn.classList.remove('spin'); G.rfLock=false;
-  $('sdot').className='sdot live'; $('sLbl').textContent='Tarama tamam';
-  toast('Tüm piyasa tarandı — sinyaller güncellendi','tN');
+  btn.classList.remove('spin');G.rfLock=false;
+  toast('Piyasa tarandı','tN');
   setTimeout(scheduleScan,3000);
 }
 
-// ════════════════════════════════════════
+// ═══════════════════════════════════
 // CHART
-// ════════════════════════════════════════
-const cv=$('cv'), rv=$('rv'), cctx=cv.getContext('2d'), rctx=rv.getContext('2d');
+// ═══════════════════════════════════
+const cv=$('cv'),rv=$('rv'),cctx=cv.getContext('2d'),rctx=rv.getContext('2d');
 ['3m','5m','15m','1h','4h'].forEach(tf=>{
-  const b=document.createElement('button');
-  b.className='tfbtn'+(tf==='15m'?' on':''); b.textContent=tf; b.dataset.tf=tf;
+  const b=document.createElement('button');b.className='tfbtn'+(tf==='15m'?' on':'');b.textContent=tf;b.dataset.tf=tf;
   b.onclick=async()=>{G.chartTF=tf;document.querySelectorAll('.tfbtn').forEach(x=>x.classList.toggle('on',x.dataset.tf===tf));await fetchKlines(G.chartCoin,tf,300);scheduleChartDraw()};
   $('tfrow').appendChild(b);
 });
 function togL(el){const l=el.dataset.l;G.layers[l]=!G.layers[l];el.classList.toggle('on',G.layers[l]);scheduleChartDraw()}
-function openChart(coin) {
-  G.chartCoin=coin; $('modal').classList.add('open');
-  $('mcoin').textContent=PAIR(coin);
+function openChart(coin){
+  G.chartCoin=coin;$('modal').classList.add('open');
+  $('mcoin').textContent=SYM(coin);
   $('mprice').textContent='$'+fmtP(G.price[coin]||0);
   const sig=G.sig[coin];
-  const mb=$('mdirbadge'); mb.textContent=sig?.dir||'BEKLE'; mb.className='m-dir '+(sig?.dir==='LONG'?'L':sig?.dir==='SHORT'?'S':'W');
-  document.querySelectorAll('#mktList .mrow').forEach((r,i)=>r.classList.toggle('sel',COINS[i]===coin));
-  // Populate signal bar
-  const msb=$('msigbar');
+  const mb=$('mdirbadge');mb.textContent=sig?.dir||'BEKLE';mb.className='m-dir '+(sig?.dir==='LONG'?'L':sig?.dir==='SHORT'?'S':'W');
   if(sig&&sig.dir!=='BEKLE'){
-    const dc=sig.dir==='LONG'?'var(--G)':'var(--R)';
-    msb.innerHTML=`<b style="color:${dc}">${sig.dir}</b><span style="color:var(--dm)">Güven:</span><b style="color:var(--hi)">${sig.conf.toFixed(0)}%</b><span style="color:var(--dm)">Skor:</span><b>${sig.score>0?'+':''}${sig.score}</b><span style="color:var(--dm)">TP2:</span><span style="color:var(--G)">$${fmtP(sig.tp2)}</span><span style="color:var(--dm)">SL:</span><span style="color:var(--R)">$${fmtP(sig.sl)}</span><span style="color:var(--dm)">Çıkış:</span><span style="color:var(--W)">${sig.exitLabel}</span><span style="color:var(--dm)">Lev:</span><span>${sig.lev}x</span><span style="color:var(--dm)">Risk:</span><span style="color:${sig.safety.pts>=80?'var(--G)':sig.safety.pts>=65?'var(--W)':'var(--R)'}">${sig.safety.pts}/100</span>`;
-  } else {
-    msb.innerHTML=`<span style="color:var(--dm)">${SYM(coin)} — sinyal hesaplanıyor...</span>`;
-  }
+    const sc=sig.safety.pts;
+    $('msiginfo').innerHTML=`<b style="color:${sig.dir==='LONG'?'var(--G)':'var(--R)'}">${sig.dir}</b><span style="color:var(--DIM2)">Güven:</span><b>${sig.conf.toFixed(0)}%</b><span style="color:var(--DIM2)">Skor:</span><b style="color:var(--Y)">${sc}/100</b><span style="color:var(--DIM2)">Giriş:</span><b>$${fmtP(sig.price)}</b><span style="color:var(--DIM2)">TP2:</span><b style="color:var(--G)">$${fmtP(sig.tp2)}</b><span style="color:var(--DIM2)">SL:</span><b style="color:var(--R)">$${fmtP(sig.sl)}</b><span style="color:var(--DIM2)">Çıkış:</span><b style="color:var(--Y)">${sig.exitLabel}</b><span style="color:var(--DIM2)">Lev:</span><b>${sig.lev}x</b>`;
+  }else{$('msiginfo').innerHTML=`<span style="color:var(--DIM2)">${SYM(coin)} — sinyal hesaplanıyor</span>`}
   const cdl=G.candles[coin]?.[G.chartTF]||[];
   (cdl.length<10?fetchKlines(coin,G.chartTF,300):Promise.resolve()).then(scheduleChartDraw);
 }
@@ -1548,205 +1316,139 @@ cv.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect();G.mouse={
 cv.addEventListener('mouseleave',()=>{G.mouse.inside=false;$('ohlcvbox').style.display='none';scheduleChartDraw()});
 window.addEventListener('resize',()=>{if(G.chartCoin&&$('modal').classList.contains('open'))scheduleChartDraw()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G.chartCoin&&$('modal').classList.contains('open'))scheduleChartDraw()});
+document.addEventListener('click',e=>{if($('notifPanel').classList.contains('open')&&!$('notifPanel').contains(e.target)&&!e.target.closest('.notif-btn'))$('notifPanel').classList.remove('open')});
 function scheduleChartDraw(){if(G.raf)cancelAnimationFrame(G.raf);G.raf=requestAnimationFrame(drawChart)}
 
-function dl(ctx,data,color,w,toX,toY){ctx.beginPath();let s=true;data.forEach((v,i)=>{if(v==null)return;s?ctx.moveTo(toX(i),toY(v)):ctx.lineTo(toX(i),toY(v));s=false});ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke()}
+function _dl(ctx,data,color,w,toX,toY){ctx.beginPath();let s=true;data.forEach((v,i)=>{if(v==null)return;s?ctx.moveTo(toX(i),toY(v)):ctx.lineTo(toX(i),toY(v));s=false});ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke()}
 
-function drawChart() {
-  const coin=G.chartCoin; if(!coin||!$('modal').classList.contains('open')) return;
-  const area=$('chartarea'), W=area.offsetWidth, TH=area.offsetHeight;
-  const RH=G.layers.rsi?90:0, H=TH-RH;
+function drawChart(){
+  const coin=G.chartCoin;if(!coin||!$('modal').classList.contains('open'))return;
+  const area=$('chartarea'),W=area.offsetWidth,TH=area.offsetHeight;
+  const RH=G.layers.rsi?90:0,H=TH-RH;
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
-  cv.style.top='0'; cv.style.height=H+'px';
+  cv.style.top='0';cv.style.height=H+'px';
   if(G.layers.rsi){if(rv.width!==W||rv.height!==RH){rv.width=W;rv.height=RH}rv.style.display='block';rv.style.bottom='0';rv.style.height=RH+'px'}
   else rv.style.display='none';
   const cdl=G.candles[coin]?.[G.chartTF]||[];
-  cctx.fillStyle='#04060e'; cctx.fillRect(0,0,W,H);
-  if(cdl.length<5){cctx.fillStyle='rgba(45,65,88,.5)';cctx.font='13px IBM Plex Mono';cctx.textAlign='center';cctx.fillText('Veri yükleniyor…',W/2,H/2);return}
-  const vis=cdl.slice(-160), cls=vis.map(c=>c.c), hs=vis.map(c=>c.h), ls=vis.map(c=>c.l), vs=vis.map(c=>c.v);
-  let mn=Math.min(...ls)*0.9997, mx=Math.max(...hs)*1.0003; const rng=mx-mn;
-  const PAD={t:18,r:80,b:22,l:6}, cw=W-PAD.l-PAD.r, ch=H-PAD.t-PAD.b;
-  const toY=p=>PAD.t+ch-((p-mn)/rng*ch), toX=i=>PAD.l+(i/(vis.length-1||1))*cw;
-  const cW=Math.max(1.5,cw/vis.length*0.72);
-  // grid
-  cctx.strokeStyle='rgba(26,44,70,.5)'; cctx.lineWidth=.4;
-  for(let i=0;i<=5;i++){const y=PAD.t+i/5*ch;cctx.beginPath();cctx.moveTo(PAD.l,y);cctx.lineTo(W-PAD.r,y);cctx.stroke();cctx.fillStyle='rgba(45,65,88,.7)';cctx.font='9px IBM Plex Mono';cctx.textAlign='left';cctx.fillText(fmtP(mx-i/5*rng),W-PAD.r+4,y+3)}
-  // volume
-  if(G.layers.vol){const maxV=Math.max(...vs)||1;vis.forEach((c,i)=>{const x=toX(i),bh=Math.max(1,(c.v/maxV)*(ch*.16));cctx.fillStyle=c.c>=c.o?'rgba(0,230,118,.16)':'rgba(255,23,68,.16)';cctx.fillRect(x-cW/2,H-PAD.b-bh,cW,bh)})}
-  // volume profile
-  {const vp=volProfile(cdl.slice(-100));const mv=Math.max(...vp.map(p=>p.vol))||1;vp.forEach(v=>{if(v.price<mn||v.price>mx)return;const y=toY(v.price),bw=v.vol/mv*26;cctx.fillStyle=v.poc?'rgba(41,121,255,.5)':'rgba(41,121,255,.12)';cctx.fillRect(W-PAD.r-bw,y-2,bw,4)})}
+  // Dark background
+  cctx.fillStyle='#0a0b0e';cctx.fillRect(0,0,W,H);
+  if(cdl.length<5){cctx.fillStyle='var(--DIM)';cctx.font='14px JetBrains Mono';cctx.textAlign='center';cctx.fillText('Veri yükleniyor…',W/2,H/2);return}
+  const vis=cdl.slice(-150),cls=vis.map(c=>c.c),hs=vis.map(c=>c.h),ls=vis.map(c=>c.l),vs=vis.map(c=>c.v);
+  let mn=Math.min(...ls)*0.9997,mx=Math.max(...hs)*1.0003;const rng=mx-mn;
+  const PAD={t:20,r:88,b:22,l:8},cw=W-PAD.l-PAD.r,ch=H-PAD.t-PAD.b;
+  const toY=p=>PAD.t+ch-((p-mn)/rng*ch),toX=i=>PAD.l+(i/(vis.length-1||1))*cw,cW=Math.max(2,cw/vis.length*0.72);
+  // Grid
+  cctx.strokeStyle='rgba(42,49,64,.5)';cctx.lineWidth=.5;
+  for(let i=0;i<=5;i++){const y=PAD.t+i/5*ch;cctx.beginPath();cctx.moveTo(PAD.l,y);cctx.lineTo(W-PAD.r,y);cctx.stroke();cctx.fillStyle='rgba(100,116,139,.8)';cctx.font='10px JetBrains Mono';cctx.textAlign='left';cctx.fillText(fmtP(mx-i/5*rng),W-PAD.r+5,y+4)}
+  // Volume
+  if(G.layers.vol){const maxV=Math.max(...vs)||1;vis.forEach((c,i)=>{const x=toX(i),bh=Math.max(1,(c.v/maxV)*(ch*.15));cctx.fillStyle=c.c>=c.o?'rgba(34,197,94,.15)':'rgba(239,68,68,.15)';cctx.fillRect(x-cW/2,H-PAD.b-bh,cW,bh)});
+  // Volume profile
+  const vp=volProfile(cdl.slice(-100));const mv=Math.max(...vp.map(p=>p.vol))||1;vp.forEach(v=>{if(v.price<mn||v.price>mx)return;const y=toY(v.price),bw=v.vol/mv*28;cctx.fillStyle=v.poc?'rgba(59,130,246,.5)':'rgba(59,130,246,.12)';cctx.fillRect(W-PAD.r-bw,y-2,bw,4)})}
   // EMA
-  if(G.layers.ema){
-    const e20=ema(cls,20),e50=ema(cls,50),e200=ema(cls,200);
-    dl(cctx,e20,'rgba(41,121,255,.7)',1.3,toX,toY); dl(cctx,e50,'rgba(255,171,0,.65)',1.3,toX,toY); dl(cctx,e200,'rgba(170,0,255,.6)',1.5,toX,toY);
-    [[e20.at(-1),'EMA20','rgba(41,121,255,.8)'],[e50.at(-1),'EMA50','rgba(255,171,0,.8)'],[e200.at(-1),'EMA200','rgba(170,0,255,.8)']].forEach(([v,lbl,col])=>{if(v==null)return;cctx.fillStyle=col;cctx.font='8.5px IBM Plex Mono';cctx.textAlign='left';cctx.fillText(lbl,W-PAD.r+3,toY(v)+3)});
-  }
+  if(G.layers.ema){const e20=ema(cls,20),e50=ema(cls,50),e200=ema(cls,200);_dl(cctx,e20,'rgba(59,130,246,.7)',1.5,toX,toY);_dl(cctx,e50,'rgba(234,179,8,.65)',1.5,toX,toY);_dl(cctx,e200,'rgba(139,92,246,.6)',1.8,toX,toY);[[e20.at(-1),'EMA20','rgba(59,130,246,.85)'],[e50.at(-1),'EMA50','rgba(234,179,8,.85)'],[e200.at(-1),'EMA200','rgba(139,92,246,.85)']].forEach(([v,lbl,col])=>{if(v==null)return;cctx.fillStyle=col;cctx.font='9px JetBrains Mono';cctx.textAlign='left';cctx.fillText(lbl,W-PAD.r+4,toY(v)+3)})}
   // Bollinger
-  if(G.layers.bb){
-    const bu=[],bm=[],bl2=[];
-    for(let i=0;i<cls.length;i++){if(i<19){bu.push(null);bm.push(null);bl2.push(null);continue}const sl=cls.slice(i-19,i+1),mean=sl.reduce((a,b)=>a+b,0)/20,std=Math.sqrt(sl.reduce((a,b)=>a+Math.pow(b-mean,2),0)/20);bu.push(mean+2*std);bm.push(mean);bl2.push(mean-2*std)}
-    dl(cctx,bu,'rgba(0,176,255,.4)',1,toX,toY); dl(cctx,bl2,'rgba(0,176,255,.4)',1,toX,toY); dl(cctx,bm,'rgba(0,176,255,.18)',1,toX,toY);
-    cctx.beginPath();let fs=true;bu.forEach((v,i)=>{if(v==null)return;fs?cctx.moveTo(toX(i),toY(v)):cctx.lineTo(toX(i),toY(v));fs=false});bl2.slice().reverse().forEach((v,i)=>{if(v==null)return;cctx.lineTo(toX(bl2.length-1-i),toY(v))});cctx.closePath();cctx.fillStyle='rgba(0,176,255,.03)';cctx.fill();
-  }
+  if(G.layers.bb){const bu=[],bm=[],bl2=[];for(let i=0;i<cls.length;i++){if(i<19){bu.push(null);bm.push(null);bl2.push(null);continue}const sl=cls.slice(i-19,i+1),mean=sl.reduce((a,b)=>a+b,0)/20,std=Math.sqrt(sl.reduce((a,b)=>a+Math.pow(b-mean,2),0)/20);bu.push(mean+2*std);bm.push(mean);bl2.push(mean-2*std)}_dl(cctx,bu,'rgba(0,176,255,.35)',1,toX,toY);_dl(cctx,bl2,'rgba(0,176,255,.35)',1,toX,toY);_dl(cctx,bm,'rgba(0,176,255,.15)',1,toX,toY);cctx.beginPath();let fs=true;bu.forEach((v,i)=>{if(v==null)return;fs?cctx.moveTo(toX(i),toY(v)):cctx.lineTo(toX(i),toY(v));fs=false});bl2.slice().reverse().forEach((v,i)=>{if(v==null)return;cctx.lineTo(toX(bl2.length-1-i),toY(v))});cctx.closePath();cctx.fillStyle='rgba(0,176,255,.03)';cctx.fill()}
   // Fibonacci
-  if(G.layers.fib){
-    const fv=fibLevels(hs,ls);
-    [{p:fv.f236,a:.25},{p:fv.f382,a:.45},{p:fv.f500,a:.38},{p:fv.f618,a:.6},{p:fv.f786,a:.28}].forEach((f,i)=>{
-      if(f.p<mn||f.p>mx)return;const y=toY(f.p);
-      cctx.beginPath();cctx.setLineDash([4,5]);cctx.moveTo(PAD.l,y);cctx.lineTo(W-PAD.r,y);cctx.strokeStyle=`rgba(255,171,0,${f.a})`;cctx.lineWidth=.8;cctx.stroke();cctx.setLineDash([]);
-      cctx.fillStyle=`rgba(255,171,0,${f.a+.1})`;cctx.font='8px IBM Plex Mono';cctx.textAlign='right';cctx.fillText(['0.236','0.382','0.500','0.618','0.786'][i],W-PAD.r-2,y-2);
-    });
-  }
-  // S/R — destek/direnç + breakout markers
+  if(G.layers.fib){const fv=fibLevels(hs,ls);[{p:fv.f236,a:.22},{p:fv.f382,a:.42},{p:fv.f500,a:.35},{p:fv.f618,a:.58},{p:fv.f786,a:.25}].forEach((f,i)=>{if(f.p<mn||f.p>mx)return;const y=toY(f.p);cctx.beginPath();cctx.setLineDash([4,5]);cctx.moveTo(PAD.l,y);cctx.lineTo(W-PAD.r,y);cctx.strokeStyle=`rgba(234,179,8,${f.a})`;cctx.lineWidth=.8;cctx.stroke();cctx.setLineDash([]);cctx.fillStyle=`rgba(234,179,8,${f.a+.1})`;cctx.font='9px JetBrains Mono';cctx.textAlign='right';cctx.fillText(['0.236','0.382','0.500','0.618','0.786'][i],W-PAD.r-2,y-2)})}
+  // S/R — full analysis with strength labels
   if(G.layers.sr){
     const srs=srLevels(hs,ls);
     srs.forEach(sr=>{
-      if(sr.p<mn||sr.p>mx)return;
-      const y=toY(sr.p), col=sr.t==='sup'?'rgba(0,230,118,.55)':'rgba(255,23,68,.55)';
-      cctx.beginPath();cctx.setLineDash([5,4]);cctx.moveTo(PAD.l,y);cctx.lineTo(W-PAD.r,y);cctx.strokeStyle=col;cctx.lineWidth=1;cctx.stroke();cctx.setLineDash([]);
-      cctx.fillStyle=col;cctx.font='bold 8.5px IBM Plex Mono';cctx.textAlign='right';
-      cctx.fillText((sr.t==='sup'?'S':'R')+' '+fmtP(sr.p)+'('+sr.cnt+')',W-PAD.r-2,y-2);
+      if(sr.p<mn||sr.p>mx)return;const y=toY(sr.p);
+      const isSup=sr.t==='sup';const col=isSup?'rgba(34,197,94,.55)':'rgba(239,68,68,.55)';
+      cctx.beginPath();cctx.setLineDash([5,4]);cctx.moveTo(PAD.l,y);cctx.lineTo(W-PAD.r,y);cctx.strokeStyle=col;cctx.lineWidth=sr.cnt>=3?1.5:1;cctx.stroke();cctx.setLineDash([]);
+      cctx.fillStyle=col;cctx.font='bold 9px JetBrains Mono';cctx.textAlign='right';
+      cctx.fillText((isSup?'S':'R')+sr.cnt+' '+fmtP(sr.p),W-PAD.r-2,y-2);
+      // Breakout zone
     });
-    // Breakout detection — current price vs nearest resistance
-    const nearRes=srs.filter(s=>s.t==='res'&&s.p>cls[cls.length-1]).sort((a,b)=>a.p-b.p)[0];
-    const nearSup=srs.filter(s=>s.t==='sup'&&s.p<cls[cls.length-1]).sort((a,b)=>b.p-a.p)[0];
-    if(nearRes&&(nearRes.p-cls[cls.length-1])/cls[cls.length-1]<0.008){
-      const y=toY(nearRes.p);
-      cctx.fillStyle='rgba(255,171,0,.9)';cctx.font='bold 9px IBM Plex Mono';cctx.textAlign='left';
-      cctx.fillText('⚡ BREAKOUT YAKINI',PAD.l+4,y-12);
+    // Breakout alert
+    const nearRes=srs.filter(s=>s.t==='res'&&s.p>cls.at(-1)).sort((a,b)=>a.p-b.p)[0];
+    if(nearRes&&(nearRes.p-cls.at(-1))/cls.at(-1)<0.006){
+      const y=toY(nearRes.p);cctx.fillStyle='rgba(234,179,8,.9)';cctx.font='bold 10px JetBrains Mono';cctx.textAlign='left';cctx.fillText('⚡ BREAKOUT BÖLGE',PAD.l+5,y-14);
     }
   }
   // Ichimoku
-  if(G.layers.ich){
-    const cdl15=G.candles[coin]?.['15m']||cdl;
-    const ich=ichimoku(cdl15);
-    if(ich){
-      const saY=toY(ich.senkouA),sbY=toY(ich.senkouB);
-      const g=cctx.createLinearGradient(0,Math.min(saY,sbY),0,Math.max(saY,sbY));
-      g.addColorStop(0,ich.above?'rgba(0,230,118,.08)':'rgba(255,23,68,.08)'); g.addColorStop(1,'transparent');
-      cctx.fillStyle=g; cctx.fillRect(PAD.l,Math.min(saY,sbY),cw,Math.abs(saY-sbY));
-      [[ich.senkouA,'rgba(0,230,118,.3)'],[ich.senkouB,'rgba(255,23,68,.3)'],[ich.tenkan,'rgba(0,176,255,.5)'],[ich.kijun,'rgba(255,171,0,.4)']].forEach(([v,col])=>{if(!v||toY(v)<PAD.t||toY(v)>H-PAD.b)return;const y=toY(v);cctx.beginPath();cctx.moveTo(PAD.l,y);cctx.lineTo(W-PAD.r,y);cctx.strokeStyle=col;cctx.lineWidth=1;cctx.stroke()});
-    }
-  }
+  if(G.layers.ich){const c15=G.candles[coin]?.['15m']||cdl;const ich=ichimoku(c15);if(ich){const saY=toY(ich.senkouA),sbY=toY(ich.senkouB);const g=cctx.createLinearGradient(0,Math.min(saY,sbY),0,Math.max(saY,sbY));g.addColorStop(0,ich.above?'rgba(34,197,94,.08)':'rgba(239,68,68,.08)');g.addColorStop(1,'transparent');cctx.fillStyle=g;cctx.fillRect(PAD.l,Math.min(saY,sbY),cw,Math.abs(saY-sbY));[[ich.senkouA,'rgba(34,197,94,.3)'],[ich.senkouB,'rgba(239,68,68,.3)'],[ich.tenkan,'rgba(0,176,255,.5)'],[ich.kijun,'rgba(234,179,8,.4)']].forEach(([v,col])=>{if(!v||toY(v)<PAD.t||toY(v)>H-PAD.b)return;const y=toY(v);cctx.beginPath();cctx.moveTo(PAD.l,y);cctx.lineTo(W-PAD.r,y);cctx.strokeStyle=col;cctx.lineWidth=1;cctx.stroke()})}}
   // Candles
-  vis.forEach((c,i)=>{
-    const x=toX(i),bull=c.c>=c.o,col=bull?'#00e676':'#ff1744';
-    const oy=toY(Math.max(c.o,c.c)),cy=toY(Math.min(c.o,c.c)),bh=Math.max(1,Math.abs(oy-cy));
-    cctx.fillStyle=bull?'rgba(0,230,118,.22)':'rgba(255,23,68,.22)'; cctx.fillRect(x-cW/2,oy,cW,bh);
-    cctx.strokeStyle=col; cctx.lineWidth=.8; cctx.strokeRect(x-cW/2,oy,cW,bh);
-    cctx.beginPath();cctx.moveTo(x,toY(c.h));cctx.lineTo(x,oy);cctx.lineWidth=.7;cctx.stroke();
-    cctx.beginPath();cctx.moveTo(x,cy);cctx.lineTo(x,toY(c.l));cctx.stroke();
-    // Arrow annotation for signal
-  });
-  // Signal levels
+  vis.forEach((c,i)=>{const x=toX(i),bull=c.c>=c.o,col=bull?'#22c55e':'#ef4444';const oy=toY(Math.max(c.o,c.c)),cy=toY(Math.min(c.o,c.c)),bh=Math.max(1.5,Math.abs(oy-cy));cctx.fillStyle=bull?'rgba(34,197,94,.22)':'rgba(239,68,68,.22)';cctx.fillRect(x-cW/2,oy,cW,bh);cctx.strokeStyle=col;cctx.lineWidth=.8;cctx.strokeRect(x-cW/2,oy,cW,bh);cctx.beginPath();cctx.moveTo(x,toY(c.h));cctx.lineTo(x,oy);cctx.lineWidth=.7;cctx.stroke();cctx.beginPath();cctx.moveTo(x,cy);cctx.lineTo(x,toY(c.l));cctx.stroke()});
+  // Signal — arrow + levels
   const sig=G.sig[coin];
   if(sig&&sig.dir!=='BEKLE'){
-    const dc=sig.dir==='LONG'?'#00e676':'#ff1744';
-    // Signal arrow
+    const dc=sig.dir==='LONG'?'#22c55e':'#ef4444';
     const arrowY=toY(sig.entry);
     if(arrowY>=PAD.t&&arrowY<=H-PAD.b){
-      cctx.fillStyle=dc;
-      if(sig.dir==='LONG'){cctx.beginPath();cctx.moveTo(PAD.l+4,arrowY+12);cctx.lineTo(PAD.l+12,arrowY+2);cctx.lineTo(PAD.l+20,arrowY+12);cctx.closePath();cctx.fill()}
-      else{cctx.beginPath();cctx.moveTo(PAD.l+4,arrowY-12);cctx.lineTo(PAD.l+12,arrowY-2);cctx.lineTo(PAD.l+20,arrowY-12);cctx.closePath();cctx.fill()}
+      cctx.fillStyle=dc;cctx.beginPath();
+      if(sig.dir==='LONG'){cctx.moveTo(PAD.l+5,arrowY+18);cctx.lineTo(PAD.l+13,arrowY+3);cctx.lineTo(PAD.l+21,arrowY+18)}
+      else{cctx.moveTo(PAD.l+5,arrowY-18);cctx.lineTo(PAD.l+13,arrowY-3);cctx.lineTo(PAD.l+21,arrowY-18)}
+      cctx.closePath();cctx.fill();
     }
-    [{p:sig.entry,col:'rgba(41,121,255,.65)',lbl:'GİRİŞ'},{p:sig.tp1,col:'rgba(74,222,128,.7)',lbl:'TP1'},{p:sig.tp2,col:'rgba(0,230,118,.8)',lbl:'TP2 +2.5%'},{p:sig.tp3,col:'rgba(16,185,129,.8)',lbl:'TP3 +4%'},{p:sig.sl,col:'rgba(255,23,68,.7)',lbl:'STOP LOSS'}].forEach(l=>{
-      if(!l.p||l.p<mn||l.p>mx)return;
-      const y=toY(l.p);
-      cctx.beginPath();cctx.setLineDash([2,4]);cctx.moveTo(PAD.l,y);cctx.lineTo(W-PAD.r,y);cctx.strokeStyle=l.col;cctx.lineWidth=1;cctx.stroke();cctx.setLineDash([]);
-      cctx.fillStyle=l.col;cctx.font='bold 8.5px IBM Plex Mono';cctx.textAlign='left';cctx.fillText(l.lbl+' $'+fmtP(l.p),PAD.l+3,y-2);
-    });
-    cctx.fillStyle=dc; cctx.font='bold 10px IBM Plex Mono'; cctx.textAlign='left';
-    cctx.fillText(`${sig.dir} ${sig.conf.toFixed(0)}% · ${sig.lev}x · Çıkış: ${sig.exitLabel}`,PAD.l+4,PAD.t+13);
+    [{p:sig.tp1,col:'rgba(74,222,128,.7)',lbl:'TP1'},{p:sig.tp2,col:'rgba(34,197,94,.8)',lbl:'TP2 +2.5%'},{p:sig.tp3,col:'rgba(16,185,129,.7)',lbl:'TP3 +4%'},{p:sig.sl,col:'rgba(239,68,68,.8)',lbl:'STOP LOSS'}].forEach(l=>{if(!l.p||l.p<mn||l.p>mx)return;const y=toY(l.p);cctx.beginPath();cctx.setLineDash([2,4]);cctx.moveTo(PAD.l,y);cctx.lineTo(W-PAD.r,y);cctx.strokeStyle=l.col;cctx.lineWidth=1;cctx.stroke();cctx.setLineDash([]);cctx.fillStyle=l.col;cctx.font='bold 9px JetBrains Mono';cctx.textAlign='left';cctx.fillText(l.lbl+' $'+fmtP(l.p),PAD.l+26,y-2)});
+    cctx.fillStyle=dc;cctx.font='bold 11px JetBrains Mono';cctx.textAlign='left';
+    cctx.fillText(`${sig.dir} ${sig.conf.toFixed(0)}% · ${sig.lev}x · Çıkış: ${sig.exitLabel}`,PAD.l+4,PAD.t+14);
   }
   // Price tag
-  const lp=cls.at(-1), ly=toY(lp), isUp=lp>=(cls.at(-2)||lp);
-  cctx.fillStyle=isUp?'rgba(0,230,118,.9)':'rgba(255,23,68,.9)';
-  cctx.fillRect(W-PAD.r,ly-8,PAD.r-2,17);
-  cctx.fillStyle='#000';cctx.font='bold 8px IBM Plex Mono';cctx.textAlign='center';
-  cctx.fillText(fmtP(lp),W-PAD.r+(PAD.r-2)/2,ly+3);
+  const lp=cls.at(-1),ly=toY(lp),isUp=lp>=(cls.at(-2)||lp);
+  cctx.fillStyle=isUp?'#22c55e':'#ef4444';cctx.fillRect(W-PAD.r+1,ly-9,PAD.r-3,19);
+  cctx.fillStyle='#000';cctx.font='bold 9px JetBrains Mono';cctx.textAlign='center';cctx.fillText(fmtP(lp),W-PAD.r+1+(PAD.r-3)/2,ly+4);
   $('mprice').textContent='$'+fmtP(G.price[coin]||lp);
-  // Crosshair & OHLCV
-  if(G.mouse.inside){
-    cctx.strokeStyle='rgba(144,164,190,.12)';cctx.lineWidth=.6;cctx.setLineDash([2,2]);
-    cctx.beginPath();cctx.moveTo(G.mouse.x,PAD.t);cctx.lineTo(G.mouse.x,H-PAD.b);cctx.stroke();
-    cctx.beginPath();cctx.moveTo(PAD.l,G.mouse.y);cctx.lineTo(W-PAD.r,G.mouse.y);cctx.stroke();
-    cctx.setLineDash([]);
-    const ci=Math.round(((G.mouse.x-PAD.l)/cw)*(vis.length-1));
-    if(ci>=0&&ci<vis.length){
-      const hc=vis[ci],b2=hc.c>=hc.o,ob=$('ohlcvbox');
-      ob.style.display='flex';
-      ob.innerHTML=`<span style="color:var(--dm)">O</span><span style="color:${b2?'var(--G)':'var(--R)'};margin-left:3px">${fmtP(hc.o)}</span><span style="color:var(--dm)">H</span><span style="color:var(--G);margin-left:3px">${fmtP(hc.h)}</span><span style="color:var(--dm)">L</span><span style="color:var(--R);margin-left:3px">${fmtP(hc.l)}</span><span style="color:var(--dm)">C</span><span style="color:${b2?'var(--G)':'var(--R)'};margin-left:3px">${fmtP(hc.c)}</span><span style="color:var(--dm)">V</span><span style="margin-left:3px">${(hc.v/1000).toFixed(1)}K</span>`;
-    }
-  }
+  // Crosshair
+  if(G.mouse.inside){cctx.strokeStyle='rgba(241,245,249,.1)';cctx.lineWidth=.7;cctx.setLineDash([2,2]);cctx.beginPath();cctx.moveTo(G.mouse.x,PAD.t);cctx.lineTo(G.mouse.x,H-PAD.b);cctx.stroke();cctx.beginPath();cctx.moveTo(PAD.l,G.mouse.y);cctx.lineTo(W-PAD.r,G.mouse.y);cctx.stroke();cctx.setLineDash([]);const ci=Math.round(((G.mouse.x-PAD.l)/cw)*(vis.length-1));if(ci>=0&&ci<vis.length){const hc=vis[ci],b2=hc.c>=hc.o,ob=$('ohlcvbox');ob.style.display='flex';ob.innerHTML=`<span style="color:var(--DIM2)">O</span><span style="color:${b2?'var(--G)':'var(--R)'};margin-left:3px">${fmtP(hc.o)}</span><span style="color:var(--DIM2)">H</span><span style="color:var(--G);margin-left:3px">${fmtP(hc.h)}</span><span style="color:var(--DIM2)">L</span><span style="color:var(--R);margin-left:3px">${fmtP(hc.l)}</span><span style="color:var(--DIM2)">C</span><span style="color:${b2?'var(--G)':'var(--R)'};margin-left:3px">${fmtP(hc.c)}</span><span style="color:var(--DIM2)">V</span><span style="margin-left:3px">${(hc.v/1000).toFixed(1)}K</span>`}}
   // RSI panel
-  if(G.layers.rsi&&rv.style.display!=='none'){
-    rctx.fillStyle='#04060e'; rctx.fillRect(0,0,W,RH);
-    rctx.strokeStyle='rgba(26,44,70,.5)'; rctx.lineWidth=.4; rctx.beginPath(); rctx.moveTo(0,0); rctx.lineTo(W,0); rctx.stroke();
-    const rP={l:6,r:80,t:11,b:7}, rcw=W-rP.l-rP.r, rch=RH-rP.t-rP.b;
-    const rToY=v=>rP.t+rch-(v/100*rch), rToX=i=>rP.l+(i/(vis.length-1||1))*rcw;
-    rctx.fillStyle='rgba(255,23,68,.05)'; rctx.fillRect(rP.l,rToY(70),rcw,rToY(100)-rToY(70));
-    rctx.fillStyle='rgba(0,230,118,.05)'; rctx.fillRect(rP.l,rToY(30),rcw,rToY(0)-rToY(30));
-    [70,50,30].forEach(v=>{rctx.beginPath();rctx.setLineDash([3,4]);rctx.moveTo(rP.l,rToY(v));rctx.lineTo(W-rP.r,rToY(v));rctx.strokeStyle=v===70?'rgba(255,23,68,.3)':v===30?'rgba(0,230,118,.3)':'rgba(45,65,88,.25)';rctx.lineWidth=.6;rctx.stroke();rctx.setLineDash([]);rctx.fillStyle=v===70?'rgba(255,23,68,.55)':v===30?'rgba(0,230,118,.55)':'rgba(45,65,88,.45)';rctx.font='8.5px IBM Plex Mono';rctx.textAlign='left';rctx.fillText(v,W-rP.r+3,rToY(v)+3)});
-    const rv2=rsiSeries(cls); rctx.beginPath(); let rs=true;
-    rv2.forEach((v,i)=>{if(v==null)return;rs?rctx.moveTo(rToX(i),rToY(v)):rctx.lineTo(rToX(i),rToY(v));rs=false});
-    rctx.strokeStyle='rgba(170,0,255,.9)'; rctx.lineWidth=1.5; rctx.stroke();
-    const lr=rv2.at(-1);
-    if(lr!=null){rctx.fillStyle=lr>70?'#ff1744':lr<30?'#00e676':'rgba(170,0,255,.9)';rctx.font='bold 8.5px IBM Plex Mono';rctx.textAlign='left';rctx.fillText('RSI '+lr.toFixed(1),W-rP.r+3,rToY(lr)+3)}
-    rctx.fillStyle='rgba(45,65,88,.6)'; rctx.font='8.5px IBM Plex Mono'; rctx.fillText('RSI(14)',rP.l+2,10);
-  }
+  if(G.layers.rsi&&rv.style.display!=='none'){rctx.fillStyle='#0a0b0e';rctx.fillRect(0,0,W,RH);rctx.strokeStyle='rgba(42,49,64,.6)';rctx.lineWidth=.5;rctx.beginPath();rctx.moveTo(0,0);rctx.lineTo(W,0);rctx.stroke();const rP={l:8,r:88,t:12,b:8},rcw=W-rP.l-rP.r,rch=RH-rP.t-rP.b;const rToY=v=>rP.t+rch-(v/100*rch),rToX=i=>rP.l+(i/(vis.length-1||1))*rcw;rctx.fillStyle='rgba(239,68,68,.05)';rctx.fillRect(rP.l,rToY(70),rcw,rToY(100)-rToY(70));rctx.fillStyle='rgba(34,197,94,.05)';rctx.fillRect(rP.l,rToY(30),rcw,rToY(0)-rToY(30));[70,50,30].forEach(v=>{rctx.beginPath();rctx.setLineDash([3,4]);rctx.moveTo(rP.l,rToY(v));rctx.lineTo(W-rP.r,rToY(v));rctx.strokeStyle=v===70?'rgba(239,68,68,.3)':v===30?'rgba(34,197,94,.3)':'rgba(42,49,64,.25)';rctx.lineWidth=.6;rctx.stroke();rctx.setLineDash([]);rctx.fillStyle=v===70?'rgba(239,68,68,.7)':v===30?'rgba(34,197,94,.7)':'rgba(100,116,139,.6)';rctx.font='10px JetBrains Mono';rctx.textAlign='left';rctx.fillText(v,W-rP.r+4,rToY(v)+4)});const rv2=rsiSeries(cls);rctx.beginPath();let rs=true;rv2.forEach((v,i)=>{if(v==null)return;rs?rctx.moveTo(rToX(i),rToY(v)):rctx.lineTo(rToX(i),rToY(v));rs=false});rctx.strokeStyle='rgba(139,92,246,.9)';rctx.lineWidth=1.8;rctx.stroke();const lr=rv2.at(-1);if(lr!=null){rctx.fillStyle=lr>70?'#ef4444':lr<30?'#22c55e':'rgba(139,92,246,.9)';rctx.font='bold 10px JetBrains Mono';rctx.textAlign='left';rctx.fillText('RSI '+lr.toFixed(1),W-rP.r+4,rToY(lr)+4)}rctx.fillStyle='rgba(100,116,139,.7)';rctx.font='10px JetBrains Mono';rctx.fillText('RSI(14)',rP.l+3,11)}
 }
 
-// ════════════════════════════════════════
+// ═══════════════════════════════════
 // INIT
-// ════════════════════════════════════════
-async function init() {
-  if(Notification?.permission==='default') Notification.requestPermission();
-  setLdBar(5); ldMsg('Tüm Binance piyasası taranıyor...');
-  COINS = await fetchAllCoins();
-  COINS.forEach(c=>{if(!G.candles[c]){G.candles[c]={};TFS.concat(['1m','1h','4h']).forEach(tf=>G.candles[c][tf]=[])}});
-  $('sb-coins').textContent=COINS.length+' coin';
-  ldMsg('3m ve 15m veriler yükleniyor...');
-  // Load in batches of 5
+// ═══════════════════════════════════
+async function init(){
+  if(Notification?.permission==='default')Notification.requestPermission();
+  loadFromLS();
+  $('ldFill').style.width='5%';$('ldPct').textContent='5%';
+  ldMsg('Tüm piyasa taranıyor...');
+  COINS=await fetchAllCoins();
+  COINS.forEach(c=>{if(!G.candles[c]){G.candles[c]={};['1m','5m','15m','1h','4h'].forEach(tf=>G.candles[c][tf]=[])}});
+  initAlmSel();
   let loaded=0;
   for(let i=0;i<COINS.length;i+=8){
     const batch=COINS.slice(i,i+8);
     await Promise.all(batch.map(c=>fetchKlines(c,'15m',300)));
     loaded+=batch.length;
     const pct=10+loaded/COINS.length*70;
-    setLdBar(pct);
-    ldMsg(batch.map(SYM).join(', ')+' yüklendi');
+    $('ldFill').style.width=pct+'%';$('ldPct').textContent=Math.round(pct)+'%';
+    ldMsg(batch.map(SYM).slice(0,4).join(', ')+' yüklendi');
     batch.forEach(c=>{const cdl=G.candles[c]?.['15m'];if(cdl?.length){G.price[c]=cdl.at(-1).c;G.prev[c]=cdl.at(-1).c}});
   }
-  // Background TFs (load after main init — don't block)
-  setTimeout(() => {
-    COINS.forEach((c,ci)=>{
-      ['3m','1m','1h','4h'].forEach((tf,ti)=>{
-        setTimeout(()=>fetchKlines(c,tf,100),(ci*4+ti)*80);
-      });
-    });
-  }, 2000);
-  setLdBar(85); ldMsg('Piyasa bağlamı alınıyor...');
-  await fetchFunding();
-  setLdBar(90); ldMsg('Sinyaller ve spike analizi...');
+  ldMsg('Ek veriler yükleniyor...');
+  await Promise.all([fetchFunding(),fetchFearGreed()]);
+  // Load BTC 1h for context
+  await fetchKlines('BTCUSDT','1h',200);
+  setTimeout(()=>{COINS.forEach((c,ci)=>['1m','5m','1h','4h'].forEach((tf,ti)=>setTimeout(()=>fetchKlines(c,tf,100),(ci*4+ti)*80)))},2000);
+  $('ldFill').style.width='90%';$('ldPct').textContent='90%';ldMsg('Sinyaller hesaplanıyor...');
   renderAll(true);
-  initAlmSel();
-  renderTicker();
   startCountdown();
-  setLdBar(100);
-  setTimeout(()=>$('ld').classList.add('gone'),500);
+  $('ldFill').style.width='100%';$('ldPct').textContent='100%';
+  setTimeout(()=>$('ld').classList.add('gone'),400);
   connectWS();
   scheduleScan();
-  // Live updates every 2s
-  setInterval(()=>{updateTopbar();renderSidebarPos();updateAccuracyUI()},2000);
-  // Alarm page refresh every 5s
+  setInterval(()=>{updateTopbar();if($('pgPos').classList.contains('on'))renderPositionsPage()},2000);
   setInterval(()=>{if($('pgAlm').classList.contains('on'))renderAlmList()},5000);
-  // Funding refresh every 8min
-  setInterval(async()=>{await fetchFunding();updateMktCtx()},8*60*1000);
-  // Spike re-check every 3min
-  setInterval(()=>{COINS.forEach(c=>detectSpike(c));renderAll(false)},3*60*1000);
-  // Coin list refresh every 30min
-  setInterval(async()=>{const nc=await fetchAllCoins();const added=nc.filter(c=>!COINS.includes(c));if(added.length){COINS=[...new Set([...COINS,...nc])].slice(0,200);added.forEach(c=>fetchKlines(c,'15m',300));toast(`+${added.length} yeni coin eklendi`,'tN')}},30*60*1000);
+  setInterval(async()=>{await Promise.all([fetchFunding(),fetchFearGreed()]);updateMktCtx()},8*60*1000);
+  setInterval(()=>{COINS.forEach(c=>detectSpike(c));},3*60*1000);
+  setInterval(async()=>{
+    const nc=await fetchAllCoins();
+    const added=nc.filter(c=>!COINS.includes(c));
+    if(added.length>0){COINS=[...new Set([...COINS,...nc])].slice(0,150);added.forEach(c=>{G.candles[c]={};['1m','5m','15m','1h','4h'].forEach(tf=>G.candles[c][tf]=[]);fetchKlines(c,'15m',300)});toast(`+${added.length} yeni coin`,'tN')}
+  },30*60*1000);
+  // News/negative signal check
+  setInterval(()=>{
+    const bearCoins=COINS.filter(c=>G.sig[c]?.dir==='SHORT').length;
+    const totalSig=COINS.filter(c=>G.sig[c]?.dir!=='BEKLE').length;
+    if(totalSig>0&&bearCoins/totalSig>0.65){
+      addNotif('⚠️ Piyasa Uyarısı',`${bearCoins} coin SHORT sinyali veriyor (${Math.round(bearCoins/totalSig*100)}%). Dikkatli olun!`,'warn');
+    }
+  },15*60*1000);
 }
+function ldMsg(m){const el=$('ldMsg');if(el)el.textContent=m}
 init();
 </script>
 </body>
